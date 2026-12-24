@@ -1,0 +1,788 @@
+#!/usr/bin/env python3
+"""m2s: da MIDI di canzone a stile Ketron (.KST, solo MIDI).
+
+    python3 m2s.py canzone.mid                      proposta automatica
+    python3 m2s.py canzone.mid --A 1:24 --D 57      consigli: dove prendere A, B, C, D
+    python3 m2s.py canzone.mid --A "parole cantate" come sopra, cercando nel testo
+
+Scrive lo stile, la mappa della canzone (.txt, per scegliere i pezzi) e la scheda .json.
+I consigli restano nel blocco "indicazioni" della scheda e valgono anche le volte dopo
+(--da-zero li dimentica). Un consiglio e' una battuta, un tempo m:ss o un pezzo di testo.
+Battute contate da 0, canali da 1. Principi, misure e formato KST: README.md.
+"""
+import argparse
+import json
+import os
+import re
+import struct
+from collections import Counter, defaultdict
+
+TPQ = 480
+NOMI = "Do Do# Re Mib Mi Fa Fa# Sol Sol# La Sib Si".split()
+CRASH, RIDE, HAT = {49, 52, 55, 57}, {51, 53, 59}, {42, 44, 46}
+CASSA, RULLO, TOM = {35, 36}, {38, 40}, {41, 43, 45, 47, 48, 50}
+
+
+# ---------------------------------------------------------------- lettura
+def vl(b, i):
+    v = 0
+    while True:
+        x = b[i]
+        i += 1
+        v = v << 7 | x & 127
+        if x < 128:
+            return v, i
+
+
+class Canzone:
+    def __init__(self, path):
+        b = open(path, "rb").read()
+        if b[:4] != b"MThd":
+            raise SystemExit("non e' un file MIDI")
+        nt, div = struct.unpack(">HH", b[10:14])
+        p = 8 + struct.unpack(">I", b[4:8])[0]
+        self.note, self.prog = defaultdict(list), {}
+        self.cc, self.bend = defaultdict(lambda: defaultdict(Counter)), Counter()
+        self.testo, self.tempi = [], []
+        self.sillabe, self.tempo, self.metro, self.nomi = [], None, None, defaultdict(str)
+        for _ in range(nt):
+            n = struct.unpack(">I", b[p + 4:p + 8])[0]
+            self._traccia(b[p + 8:p + 8 + n], div)
+            p += 8 + n
+        self.tempo = self.tempo or b"\x07\xa1\x20"
+        self.metro = self.metro or (4, 4)
+        self.bar = TPQ * 4 * self.metro[0] // self.metro[1]
+        for w in self.note.values():
+            w.sort()
+        self.nb = max(s + d for w in self.note.values() for s, d, _, _ in w) // self.bar + 1
+        self.bpm = 60e6 / int.from_bytes(self.tempo, "big")
+
+    def _traccia(self, t, div):
+        i = tk = rs = 0
+        on, nome, canali = {}, "", set()
+        while i < len(t):
+            d, i = vl(t, i)
+            tk += d
+            now, s = round(tk * TPQ / div), t[i]
+            if s == 255:
+                ty = t[i + 1]
+                l, j = vl(t, i + 2)
+                x = t[j:j + l]
+                i = j + l
+                if ty == 0x51:
+                    self.tempi.append((now, int.from_bytes(x, "big")))
+                    self.tempo = self.tempo or x
+                elif ty == 0x58 and self.metro is None:
+                    self.metro = (x[0], 1 << x[1])
+                elif ty == 3:
+                    nome = x.decode("latin1")
+                elif ty in (1, 5) and x.strip() and x[:1] not in b"@%{" and now > 0:
+                    self.sillabe.append(now)
+                    self.testo.append((now, x.decode("latin1")))
+            elif s in (240, 247):
+                l, j = vl(t, i + 1)
+                i = j + l
+            else:
+                if s & 128:
+                    rs = s
+                    i += 1
+                k = 1 if rs >> 4 in (12, 13) else 2
+                a = t[i:i + k]
+                i += k
+                c, h = (rs & 15) + 1, rs >> 4
+                canali.add(c)
+                if h == 9 and a[1]:
+                    on.setdefault((c, a[0]), []).append((now, a[1]))
+                elif h in (8, 9):
+                    if on.get((c, a[0])):
+                        s0, v = on[c, a[0]].pop(0)
+                        self.note[c].append((s0, max(10, now - s0), a[0], v))
+                elif h == 12:
+                    self.prog.setdefault(c, a[0])
+                elif h == 11:
+                    self.cc[c][a[0]][a[1]] += 1
+                elif h == 14:
+                    self.bend[c] += 1
+        for c in canali:
+            self.nomi[c] += " " + nome
+
+    def valore(self, c, n, base):
+        w = self.cc[c][n]
+        return w.most_common(1)[0][0] if w else base
+
+    def secondi(self, b):
+        t, tot, prec, us = b * self.bar, 0.0, 0, 500000
+        for q, v in sorted(self.tempi):
+            if q >= t:
+                break
+            tot += (q - prec) * us
+            prec, us = q, v
+        return (tot + (t - prec) * us) / TPQ / 1e6
+
+    def ora(self, b):
+        x = int(self.secondi(b))
+        return "%d:%02d" % (x // 60, x % 60)
+
+    def parole(self, a, z, n=99):
+        """Il testo cantato fra due battute (primi n caratteri)."""
+        w = "".join(x for q, x in sorted(self.testo, key=lambda y: y[0]) if a * self.bar - 240 <= q < z * self.bar - 240)
+        return re.sub(r"\s+", " ", re.sub(r"[/\\\r\n]", " ", w)).strip()[:n]
+
+    def battuta(self, c, b, prima=40):
+        """Note del canale nella battuta b, con posizione relativa (anticipi minimi compresi)."""
+        o = b * self.bar
+        return [(s - o, d, p, v) for s, d, p, v in self.note.get(c, ()) if -prima <= s - o < self.bar - prima]
+
+
+# ---------------------------------------------------------------- ruoli
+def ruoli(k, ind):
+    r, perche = {}, {}
+    mono = {}
+    for c, w in k.note.items():
+        at = Counter(s // 30 for s, *_ in w)
+        mono[c] = sum(1 for x in at.values() if x == 1) / len(at)
+    if 10 in k.note:
+        r[10] = "batteria"
+    resto = [c for c in k.note if c != 10]
+    media = {c: sum(p for _, _, p, _ in k.note[c]) / len(k.note[c]) for c in resto}
+    bassi = [c for c in resto if 32 <= k.prog.get(c, 0) < 40 and len(k.note[c]) > 20]
+    basso = max(bassi, key=lambda c: len(k.note[c])) if bassi else min(resto, key=media.get)
+    r[basso] = "basso"
+    # melodia: coincidenza fra sillabe e attacchi (F1), altrimenti nome della traccia o canale 4
+    sil, punti = sorted(set(k.sillabe)), {}
+    for c in resto:
+        if c == basso or mono[c] < .5:
+            continue
+        att = sorted({s for s, *_ in k.note[c]})
+        a, t = set(x // 60 for x in att), set(x // 60 for x in sil)
+        pr = sum(1 for x in a if {x - 1, x, x + 1} & t) / len(a)
+        rc = sum(1 for x in t if {x - 1, x, x + 1} & a) / len(t) if t else 0
+        punti[c] = 2 * pr * rc / (pr + rc) if pr + rc else 0
+        if re.search(r"melod|voice|voce|vocal|canto|lead voc", k.nomi[c], re.I):
+            punti[c] += .3
+        punti[c] += .1 * (c == 4)
+    mel = max(punti, key=punti.get) if punti and max(punti.values()) >= .35 else None
+    if mel:
+        r[mel] = "melodia"
+        perche[mel] = "coincidenza col testo %.2f" % punti[mel]
+        mm = {(s // 60 + e, p % 12) for s, _, p, _ in k.note[mel] for e in (-1, 0, 1)}
+        mt = {x for x, _ in mm}
+    groove = battute_groove(k)
+    for c in resto:
+        if c in r:
+            continue
+        w = k.note[c]
+        attive = sum(1 for b in groove if k.battuta(c, b))
+        if k.prog.get(c, 0) >= 112:
+            r[c], perche[c] = "escluso", "effetto o percussione"
+        elif mel and sum((s // 60, p % 12) in mm for s, _, p, _ in w) > .5 * len(w):
+            r[c], perche[c] = "escluso", "raddoppia la melodia"
+        elif mel and mono[c] > .5 and len(w) < 400 and sum(s // 60 in mt for s, *_ in w) > .7 * len(w):
+            r[c], perche[c] = "escluso", "segue il ritmo della melodia (cori)"
+        elif mono[c] > .75 and k.bend[c] > 4 * len(w):
+            r[c], perche[c] = "escluso", "assolo (molti pitch bend)"
+        elif attive < max(6, .15 * len(groove)):
+            r[c], perche[c] = "escluso", "suona solo in %d battute del groove" % attive
+        else:
+            r[c], perche[c] = "accompagnamento", "%d battute su %d" % (attive, len(groove))
+    for c, x in ind.get("ruoli", {}).items():
+        r[int(c)], perche[int(c)] = x, "indicazione"
+    return r, perche
+
+
+def battute_groove(k):
+    if 10 not in k.note:
+        return list(range(k.nb))
+    out = []
+    for b in range(k.nb):
+        w = k.battuta(10, b)
+        if len(w) >= 6 and any(p in CASSA | RULLO for _, _, p, _ in w):
+            out.append(b)
+    return out
+
+
+# ---------------------------------------------------------------- accordi
+TIPI = {"M": (0, 4, 7), "m": (0, 3, 7), "dim": (0, 3, 6), "sus": (0, 5, 7)}
+
+
+def accordi(k, r, ind):
+    """Un accordo per ogni mezza battuta (battuta intera nei metri dispari), con Viterbi."""
+    parti = 2 if k.metro[0] % 2 == 0 else 1
+    seg = k.bar // parti
+    n = k.nb * parti
+    peso, bas = [[0.0] * 12 for _ in range(n)], [[0.0] * 12 for _ in range(n)]
+    for c, w in k.note.items():
+        if r.get(c) in ("batteria", None) or k.prog.get(c, 0) >= 112 or k.prog.get(c) == 47:
+            continue
+        for s, d, p, v in w:
+            d = min(d, 2 * k.bar)
+            q = (s + 60) // seg
+            while q < n and q * seg < s + d - 60 or q == (s + 60) // seg and q < n:
+                x = (min(s + d, (q + 1) * seg) - max(s, q * seg)) / seg
+                x = max(x, .08) * v / 100
+                (bas if r[c] == "basso" else peso)[q][p % 12] += x * (.5 if r[c] == "melodia" else 1)
+                q += 1
+    stati = [(f, t) for f in range(12) for t in TIPI]
+
+    def voto(q, f, t):
+        tot = sum(peso[q]) + .01
+        nota = {(f + i) % 12 for i in TIPI[t]}
+        dentro = sum(peso[q][x] for x in nota) / tot
+        x = dentro * 1.5 - (1 - dentro) + .5 * peso[q][(f + TIPI[t][1]) % 12] / tot
+        tb = sum(bas[q])
+        if tb:
+            x += .9 * bas[q][f] / tb + .25 * sum(bas[q][y] for y in nota if y != f) / tb
+        return x - {"M": 0, "m": 0, "dim": .35, "sus": .45}[t]
+
+    V, giu = [], []
+    for q in range(n):
+        e = {z: voto(q, *z) if sum(peso[q]) + sum(bas[q]) > .05 else 0 for z in stati}
+        if not V:
+            V.append(e)
+            giu.append({})
+            continue
+        top = max(V[-1], key=V[-1].get)
+        costo = .25 if parti == 1 or q % parti == 0 else .45
+        w, g = {}, {}
+        for z in stati:
+            resta, cambia = V[-1][z], V[-1][top] - costo
+            w[z] = e[z] + max(resta, cambia)
+            g[z] = z if resta >= cambia else top
+        V.append(w)
+        giu.append(g)
+    z = max(V[-1], key=V[-1].get)
+    out = [z]
+    for q in range(n - 1, 0, -1):
+        z = giu[q][z]
+        out.append(z)
+    out.reverse()
+    for pos, nome in ind.get("accordi", {}).items():       # "25": "Sol", "25.5": "Lam"
+        m = re.match(r"(Do|Re|Mi|Fa|Sol|La|Si)(#|b)?(m|dim|sus)?$", nome)
+        if not m:
+            raise SystemExit("accordo non capito: " + nome)
+        f = {"Do": 0, "Re": 2, "Mi": 4, "Fa": 5, "Sol": 7, "La": 9, "Si": 11}[m[1]] + {"#": 1, "b": -1, None: 0}[m[2]]
+        b, _, mezza = pos.partition(".")
+        q = int(b) * parti
+        for j in ([q + 1] if mezza else range(q, q + parti)):
+            out[j] = (f % 12, m[3] or "M")
+    return out, seg
+
+
+def nome(a):
+    return NOMI[a[0]] + {"M": "", "m": "m", "dim": "dim", "sus": "sus"}[a[1]]
+
+
+def tonalita(k, r, acc, seg, da, a):
+    """Tonalita' (fondamentale, minore) dagli accordi e dalle note di un tratto."""
+    h = Counter()
+    for c, w in k.note.items():
+        if r.get(c) in ("batteria", None) or k.prog.get(c, 0) >= 112:
+            continue
+        for s, d, p, v in w:
+            if da * k.bar <= s < a * k.bar:
+                h[p % 12] += min(d, k.bar) * v
+    tot = sum(h.values()) or 1
+    mz = k.bar // seg
+    ac = Counter(acc[da * mz:a * mz])
+    na = sum(ac.values()) or 1
+    ris = {}
+    for f in range(12):
+        for mi, scala in ((0, (0, 2, 4, 5, 7, 9, 11)), (1, (0, 2, 3, 5, 7, 8, 10))):
+            x = sum(h[(f + i) % 12] for i in scala) / tot
+            ris[f, mi] = x + .5 * ac[f, "m" if mi else "M"] / na + .1 * ac[(f + 7) % 12, "M"] / na
+    for q, w in ((da * mz, .08), (a * mz - 1, .12)):
+        if 0 <= q < len(acc) and acc[q][1] in "Mm":
+            ris[acc[q][0], int(acc[q][1] == "m")] += w
+    return max(ris, key=ris.get)
+
+
+# ---------------------------------------------------------------- forma
+def forma(k, r, ind):
+    """Fill, stop e fase della griglia di 4 battute, dalla batteria."""
+    G = battute_groove(k)
+    gs = set(G)
+
+    def disegno(b, classi):
+        return {(round(s / (TPQ / 4)), "C" if p in CASSA else "R" if p in RULLO else "T")
+                for s, _, p, _ in k.battuta(10, b) if p in classi}
+
+    X = {b: disegno(b, CASSA | RULLO | TOM) for b in G}
+    nov = {}
+    for b in G:
+        vic = [X[x] for x in range(b - 6, b + 7) if x in gs and x != b]
+        if len(vic) < 3:
+            continue
+        c = Counter(y for v in vic for y in v)
+        tipico = {y for y, m in c.items() if m > len(vic) / 2}
+        meta = k.bar / (TPQ / 4) / 2
+        piu = [y for y in X[b] - tipico if y[0] >= meta]
+        nov[b] = sum(2 if y[1] == "T" else 1.5 if y[1] == "R" else .7 for y in piu) + .3 * len(tipico - X[b])
+        dopo = k.battuta(10, b + 1)
+        if any(p in CRASH and s < 60 for s, _, p, _ in dopo):
+            nov[b] += .8
+    fill = sorted(b for b, x in nov.items() if x >= 2.3)
+    fase = max(range(4), key=lambda f: sum(nov[b] for b in fill if b % 4 == (f + 3) % 4) - .01 * f)
+    stop = []
+    for b in range(1, k.nb - 1):
+        if b in gs or not {b - 1, b - 2} <= gs or not {b + 1, b + 2} & gs:
+            continue
+        w = k.battuta(10, b)
+        if w and all(s < TPQ for s, *_ in w):
+            stop.append(b)
+    if "fill" in ind:
+        fill = ind["fill"]
+    if "stop" in ind:
+        stop = ind["stop"]
+    return G, fill, nov, fase, stop
+
+
+# ---------------------------------------------------------------- riduzione a Do
+RID = {0: 0, 1: 0, 2: 4, 3: 4, 4: 4, 5: 4, 6: 7, 7: 7, 8: 7, 9: 7, 10: 12, 11: 12}
+RID_B = {**RID, 2: 0, 3: 4, 5: 4}
+
+
+def in_do(k, c, b, acc, seg, basso, conta=None):
+    """La battuta b del canale c, riportata sull'accordo di Do maggiore nello stesso registro."""
+    o, out = b * k.bar, []
+    for s, d, p, v in k.battuta(c, b, prima=96):
+        t = o + s
+        q = max(0, min(len(acc) - 1, (t + 40) // seg))
+        dentro = (t + 40) % seg
+        if seg - dentro < 150 and q + 1 < len(acc) and acc[q + 1] != acc[q]:   # anticipo dell'accordo dopo
+            su = lambda a: (p - a[0]) % 12 in TIPI[a[1]]
+            if seg - dentro < 90 or su(acc[q + 1]) and not su(acc[q]):
+                q += 1
+        f, ti = acc[q]
+        iv = (p - f) % 12
+        if conta is not None:
+            conta["accordo" if iv in TIPI[ti] else "ridotte"] += 1
+        g = (RID_B if basso else RID)[iv]
+        x = p + (6 - f) % 12 - 6 + g - iv
+        if basso:
+            while x < 28:
+                x += 12
+            while x > 50:
+                x -= 12
+        out.append((max(0, s), d, x, v))
+    return out
+
+
+def batteria(k, b, piatti):
+    w = k.battuta(10, b)
+    ride = any(p in RIDE for _, _, p, _ in w)
+    out = []
+    for s, d, p, v in w:
+        if p in CRASH and not piatti:
+            if not ride:
+                continue
+            p, v = 51, min(v, 80)
+        out.append((max(0, s), min(d, 240), p, v))
+    return out
+
+
+def batteria_arr(k, b, livello):
+    """Batteria graduata come negli stili Ketron: A stick e charleston, B-C rullante e charleston, D come la canzone."""
+    w = batteria(k, b, False)
+    if livello == 3:
+        return w
+    out, passo = [], k.bar // k.metro[0]
+    for s, d, p, v in w:
+        if p in RIDE:
+            p = 42
+        if livello == 0:
+            if p in TOM:
+                continue
+            if p in RULLO:
+                forte = min(s % passo, passo - s % passo) < 50      # solo i colpi sui tempi
+                if not forte:
+                    continue
+                p, v = 37, min(v, 95)
+            elif p == 46:
+                p = 42
+            v = round(v * (.8 if p == 42 else .9))
+        elif livello == 1:
+            v = round(v * .93)
+        out.append((s, d, p, max(1, v)))
+    return out
+
+
+def break_ketron(k, i, code, gt):
+    """Quattro Break diversi (A-D), dal piu' vuoto al piu' mosso; in coda i colpi di un fill della canzone."""
+    q, n = k.bar // k.metro[0], k.metro[0]
+    P = defaultdict(list)
+    P[13] = [(0, k.bar - 100, 2, 100)]
+    hat = lambda da, a, v: [(j * q, 100, 42, v) for j in range(da, a)]
+    coda = lambda b, tempi: [z for z in batteria(k, b, False) if z[0] >= k.bar - tempi * q - 30 and z[2] not in RIDE] \
+        if b is not None else [(k.bar - q + j * q // 4, 100, 38, 70 + 12 * j) for j in range(4)]
+    b = code[(i - 1) % len(code)] if code else None
+    if i == 0:                                # charleston sui quarti, due colpetti in fondo
+        P[10] = [(0, 200, 36, 95)] + hat(1, n, 70) + [(k.bar - q // 2, 100, 37, 75), (k.bar - q // 4, 100, 37, 85)]
+        durata = k.bar - 60
+    elif i == 1:                              # charleston, poi l'ultimo movimento di un fill
+        P[10] = [(0, 200, 36, 105)] + hat(1, n - 1, 80) + coda(b, 1)
+        durata = 2 * q
+    elif i == 2:                              # stop vero, rientro di mezza battuta
+        P[10] = [(0, 200, 36, 110), (0, 200, 38, 100)] + coda(b, max(1, n // 2))
+        durata = q
+    else:                                     # colpi sui quarti e fill pieno
+        P[10] = [(0, 200, 36, 115), (0, 900, 49, 95)] + [(j * q, 200, 36, 105) for j in range(1, max(2, n - 2))] \
+            + hat(1, max(2, n - 2), 90) + coda(b, max(1, n // 2))
+        durata = q // 2
+    P[5] = [(0, durata, 36, 100)]
+    colpi = [0] if i < 3 else [j * q for j in range(max(2, n - 2))]
+    if i == 3:
+        P[5] = [(t, durata, 36, 100) for t in colpi]
+    if gt:
+        P[gt] = [(t, durata, p, 82) for t in colpi for p in (48, 55, 60, 64)]
+    return dict(P)
+
+
+def sposta(w, t):
+    return [(s + t, d, p, v) for s, d, p, v in w]
+
+
+# ---------------------------------------------------------------- costruzione
+def canali_ketron(k, acc_ch):
+    """Accompagnamenti -> canali 6 (tasti) 7 (chitarra) 8 (archi/pad) 11 12, senza conflitti."""
+    liberi, m = [6, 7, 8, 11, 12], {}
+    for c in acc_ch:
+        g = k.prog.get(c, 0)
+        voglio = 6 if g < 24 else 7 if g < 32 else 8 if 40 <= g < 56 or 88 <= g < 96 else 11
+        x = voglio if voglio in liberi else next(y for y in (11, 12, 6, 8, 7) if y in liberi)
+        liberi.remove(x)
+        m[c] = x
+    return m
+
+
+def crea(k, ind):
+    r, perche = ruoli(k, ind)
+    acc, seg = accordi(k, r, ind)
+    G, fill, nov, fase, stop = forma(k, r, ind)
+    basso = next(c for c, x in r.items() if x == "basso")
+    mel = next((c for c, x in r.items() if x == "melodia"), None)
+    gs, fs = set(G), set(fill)
+    accomp = [c for c, x in r.items() if x == "accompagnamento"]
+
+    def peso(c):                               # prima chi suona sempre, a parita' piano e chitarre
+        g = k.prog.get(c, 0)
+        return sum(1 for b in G if k.battuta(c, b)) / max(1, len(G)) + (.15 if g < 8 or 24 <= g < 29 else -.1 if g in (29, 30) else 0)
+    accomp.sort(key=lambda c: -peso(c))
+    accomp = accomp[:5]
+    M = {basso: 5, 10: 10, **canali_ketron(k, accomp)}
+    n = len(accomp)
+    # finestre di 4 battute sulla griglia
+    F = []
+    for b in range(fase, k.nb - 3, 4):
+        w = range(b, b + 4)
+        if sum(x in gs for x in w) < 4 or sum(1 for x in w if k.battuta(basso, x)) < 4 or set(w) & set(stop):
+            continue
+        cn = Counter()
+        for c in [basso] + accomp:
+            for x in w:
+                in_do(k, c, x, acc, seg, c == basso, cn)
+        ok = cn["accordo"] / max(1, sum(cn.values()))
+        att = {c for c in accomp if sum(1 for x in w if k.battuta(c, x)) >= 3}
+        ene = sum(len(k.battuta(c, x)) for c in [10, basso] + accomp for x in w)
+        # regola Ketron: il basso apre la battuta sulla fondamentale
+        apre = [min(z)[2] % 12 for z in (in_do(k, basso, x, acc, seg, True) for x in w) if z and min(z)[0] < 60]
+        F.append(dict(b=b, ok=ok, att=att, ene=ene, rad=apre.count(0) / 4))
+    if not F:
+        raise SystemExit("nessuna finestra di 4 battute con batteria e basso")
+    F.sort(key=lambda f: f["ene"])
+    for i, f in enumerate(F):
+        f["rango"] = i / max(1, len(F) - 1)
+    liv = {0: (0,) * 4, 1: (1,) * 4, 2: (1, 1, 2, 2), 3: (1, 2, 3, 3), 4: (1, 2, 3, 4), 5: (1, 2, 3, 5)}[n]
+    scelte, conta, S = {}, Counter(), {}
+    # fill buoni: in mezzo al groove, abbastanza pieni, meglio se in fondo alla frase di 4 battute
+    pieni = [b for b in fill if b in gs and b - 1 in gs and len(k.battuta(10, b)) >= 8]
+    in_frase = [b for b in pieni if b % 4 == (fase + 3) % 4]
+    mosso = lambda b: sum(1 for t, _, p, _ in k.battuta(10, b) if t >= k.bar / 2 - 30 and p in CASSA | RULLO | TOM)
+    ordine_f = sorted(in_frase if len(in_frase) >= 4 else pieni, key=lambda b: (mosso(b), nov.get(b, 0)))
+    presi = set()
+    usate = set()
+    for i, x in enumerate("ABCD"):
+        tr = accomp[:liv[i]]
+        meta = (.15, .45, .7, .95)[i]
+
+        def voto(f):
+            return (2 * len(set(tr) & f["att"]) / max(1, len(tr)) + 1.5 * f["ok"] + f["rad"] - abs(f["rango"] - meta)
+                    - .5 * (f["b"] in usate) - (.4 * f["b"] / k.nb if i == 0 else 0))
+        f = max(F, key=voto)
+        b = ind.get("arranger", {}).get(x, f["b"])
+        usate.add(b)
+        buone = [y for y in range(b, b + 4) if y not in fs and y in gs]
+        if not buone:                          # pezzo consigliato senza batteria: la prende dal groove piu' vicino
+            buone = sorted((y for y in G if y not in fs), key=lambda y: abs(y - b))[:2] or [G[0]]
+        P = defaultdict(list)
+        for j in range(4):
+            y = b + j if b + j in buone else buone[j % len(buone)] if j % 2 == 0 or len(buone) < 2 else buone[1]
+            P[10] += sposta(batteria_arr(k, y, i), j * k.bar)
+        for c in [basso] + tr:
+            da = b
+            if sum(1 for y in range(b, b + 4) if k.battuta(c, y)) < 3:      # traccia presa da un'altra finestra
+                alt = [g for g in F if c in g["att"]]
+                da = min(alt, key=lambda g: abs(g["rango"] - f["rango"]))["b"] if alt else \
+                    max(F, key=lambda g: sum(len(k.battuta(c, g["b"] + j)) for j in range(4)))["b"]
+            for j in range(4):
+                P[c] += [(s, d, p, round(v * (.9, .95, 1, 1)[i])) for s, d, p, v in
+                         sposta(in_do(k, c, da + j, acc, seg, c == basso, conta), j * k.bar)]
+        S["ARR" + x] = (4, {M[c]: w for c, w in P.items()})
+        scelte[x] = dict(battute=[b, b + 3], canali=[basso] + tr, note_accordo=round(f["ok"], 2), basso_su_fondamentale=f["rad"])
+        # fill: dal meno al piu' mosso
+        fb = ind.get("fill_scelti", {}).get(x)
+        if fb is None and ordine_f:
+            fb = min(ordine_f, key=lambda y: abs(ordine_f.index(y) / max(1, len(ordine_f) - 1) - (0, .4, .7, 1)[i])
+                     + .6 * (y in presi))
+            presi.add(fb)
+        if fb is None:
+            fb = b + 3
+        P = {10: batteria(k, fb, i > 1)}
+        if i < 3:                              # A, B e C restano sul charleston anche nel fill
+            P[10] = [(s, d, 42 if p in RIDE else p, round(v * (.85, .95, 1)[i])) for s, d, p, v in P[10]]
+        for c in [basso] + tr:
+            P[M[c]] = in_do(k, c, fb if k.battuta(c, fb) else b + 3, acc, seg, c == basso)
+        P[10] = [z for z in P[10] if not (z[2] in CRASH and z[0] < 60)]      # il crash d'attacco non e' del fill
+        S["FIL" + x] = (1, P)
+        scelte[x]["fill"] = fb
+    # stop, intro, finale
+    gt = next((M[c] for c in accomp if M[c] == 7), next(iter(M[c] for c in accomp), None))
+    coda = lambda b: sum(1 for t, _, p, _ in k.battuta(10, b) if t >= k.bar * (1 - 1 / k.metro[0]) and p in CASSA | RULLO | TOM)
+    code = []                                  # fill con le code piu' ricche e diverse fra loro
+    for b in sorted(pieni, key=lambda b: -coda(b)):
+        d = {(round(t / 120), p) for t, _, p, _ in k.battuta(10, b) if t >= k.bar / 2}
+        if coda(b) and all(d != x for _, x in code):
+            code.append((b, d))
+    code = [b for b, _ in code[:3]][::-1]
+    for i, x in enumerate("ABCD"):
+        S["BRK" + x] = (1, break_ketron(k, i, code, gt))
+    q = k.metro[0]
+    S["INT1"] = (1, {10: [(i * k.bar // q, 100, 37, 100) for i in range(q)]})
+    a = S["ARRA"][1]
+    S["INT2"] = (2, {c: [z for z in w if z[0] < 2 * k.bar] for c, w in a.items() if c not in (5,)})
+    fine = {10: [(0, 300, 36, 110), (0, 1500, 49, 90)], 5: [(0, k.bar - 100, 36, 100)], 13: [(0, k.bar - 100, 3, 100)]}
+    if gt:
+        fine[gt] = [(i * 12, k.bar - 100, p, 85) for i, p in enumerate((48, 55, 60, 64, 67))]
+    S["END1"] = (1, fine)
+    f = S["FILC"][1]
+    S["END2"] = (2, {c: list(f.get(c, [])) + sposta(fine.get(c, []), k.bar) for c in set(f) | set(fine)})
+    attive = [b for b in range(k.nb) if sum(len(k.battuta(c, b)) for c in [basso] + accomp) >= 4]
+    if mel:
+        w = [s // k.bar for s, *_ in k.note[mel]]
+        conta_m = Counter(w)
+        canta = sorted(b for b in conta_m if conta_m[b] >= 2 and (not k.sillabe or b >= min(k.sillabe) // k.bar - 1))
+        primo, ultimo = canta[0], canta[-1]
+    else:
+        primo, ultimo = F[0]["b"], max(G)
+    i0 = min(attive)
+    intro = ind.get("intro") or ([max(i0, primo - 8), primo - 1] if primo > i0 else [i0, i0 + 3])
+    chi = {b: {c for c in [basso] + accomp if k.battuta(c, b)} for b in range(-1, k.nb)}
+    ult = max(b for b in range(k.nb) if basso in chi[b] or len(chi[b]) > 1 or chi[b] and chi[b] == chi[b - 1])
+    f0 = ultimo + 1
+    if ult - f0 + 1 > 8:                                   # coda lunga: da dove tace la batteria, o dall'ultima frase
+        f0 = max(G) + 1
+        if not 3 <= ult - f0 + 1 <= 8:
+            f0 = ult - 3
+            while (f0 - fase) % 4:
+                f0 -= 1
+    finale = ind.get("finale") or ([f0, ult] if ult >= f0 else [max(0, ult - 3), ult])
+    ton = {}
+    for sez, (x, y) in (("INT3", intro), ("END3", finale)):
+        t, mi = tonalita(k, r, acc, seg, x, y + 1)
+        sh = (6 - t) % 12 - 6
+        ton[sez] = NOMI[t] + ("m" if mi else "")
+        P = defaultdict(list)
+        for c in [basso] + accomp + [10]:
+            for b in range(x, y + 1):
+                w = k.battuta(c, b)
+                w = [(max(0, s), d, p if c == 10 else p + sh, v) for s, d, p, v in w]
+                if c == basso:
+                    w = [(s, d, p + 12 if p < 28 else p, v) for s, d, p, v in w]
+                P[M[c]] += sposta(w, (b - x) * k.bar)
+        S[sez] = (y - x + 1, dict(P))
+    scheda = dict(
+        titolo=k.titolo, bpm=round(k.bpm, 1), metro="%d/%d" % k.metro,
+        tracce={str(c): dict(ruolo=r[c], programma=k.prog.get(c, 0) + 1, ketron=M.get(c), perche=perche.get(c, ""))
+                for c in sorted(r)},
+        accordi=righe_accordi(k, acc, seg), fase_griglia=fase, fill_trovati=fill, stop_trovati=stop,
+        arranger=scelte, intro=dict(battute=intro, tonalita=ton["INT3"]), finale=dict(battute=finale, tonalita=ton["END3"]),
+        note_ridotte="%d su %d" % (conta["ridotte"], sum(conta.values())),
+        code_dei_break=code, real_chord_vicini=real_chord(k.bpm), indicazioni=ind)
+    return S, M, scheda, mappa(k, basso, mel, accomp, acc, seg, F, fs, set(stop), fase, scelte, scheda)
+
+
+def mappa(k, basso, mel, accomp, acc, seg, F, fs, stop, fase, scelte, scheda):
+    """La canzone in righe di 4 battute, per scegliere a occhio il pezzo da consigliare."""
+    dove = {f["b"]: f for f in F}
+    prese = defaultdict(str)
+    for x, w in scelte.items():
+        prese[w["battute"][0]] += x
+    nomi = {c: scheda["tracce"][str(c)]["programma"] for c in accomp}
+    out = ["%s  %.0f bpm  %s" % (k.titolo, k.bpm, scheda["metro"]),
+           "adatta: quanto il pezzo si presta (note dell'accordo, basso, tracce). usata: dove finisce ora.",
+           "tracce di accompagnamento: " + ", ".join("%d (GM %d)" % (c, nomi[c]) for c in accomp), "",
+           "%-6s%-7s%-7s%-8s%-7s%-14s%-32s%s" % ("tempo", "batt.", "usata", "adatta", "forza", "tracce", "accordi", "testo")]
+    mz = k.bar // seg
+    for b in range(fase - 4 if fase else 0, k.nb, 4):
+        w = range(max(0, b), min(k.nb, b + 4))
+        if not w:
+            continue
+        f = dove.get(b)
+        stelle = "*" * max(1, round(2.5 * f["ok"] + 1.5 * f["rad"] + len(f["att"]) / max(1, len(accomp)) - .01)) if f else "-"
+        ac = " ".join("-".join(dict.fromkeys(nome(a) for a in acc[x * mz:(x + 1) * mz])) for x in w)
+        out.append("%-6s%-7d%-7s%-8s%-7s%-14s%-32s%s%s" % (
+            k.ora(w[0]), w[0], prese.get(b, ""), stelle, "#" * (1 + round(4 * f["rango"])) if f else "",
+            ",".join(str(c) for c in accomp if any(k.battuta(c, x) for x in w)), ac[:31], k.parole(w[0], w[-1] + 1, 34),
+            "  [stop]" if set(w) & stop else ""))
+    return "\n".join(out) + "\n"
+
+
+def battuta_da(k, testo, fase):
+    """Consiglio -> battuta: numero, m:ss oppure parole del testo (agganciate alla griglia)."""
+    x = str(testo).strip()
+    if x.isdigit():
+        return int(x)
+    m = re.match(r"(\d+):(\d\d)$", x)
+    if m:
+        t = int(m[1]) * 60 + int(m[2])
+        b = min(range(k.nb), key=lambda y: abs(k.secondi(y) - t))
+    else:
+        puro = lambda y: re.sub(r"[^a-z0-9]", "", y.lower())
+        tutto, pos = "", []
+        for q, y in sorted(k.testo, key=lambda z: z[0]):
+            y = puro(y)
+            tutto += y
+            pos += [q] * len(y)
+        dove = [m.start() for m in re.finditer(re.escape(puro(x)), tutto)] if puro(x) else []
+        if not dove:
+            raise SystemExit("nel testo della canzone non trovo: " + x)
+        gs = set(battute_groove(k))            # se il verso si ripete, la prima volta in cui suona la band
+        cand = [aggancia((pos[i] + 240) // k.bar, fase) for i in dove]
+        return next((b for b in cand if all(y in gs for y in range(b, b + 4))), cand[0])
+    return aggancia(b, fase)
+
+
+def aggancia(b, fase):
+    """Inizio della frase di 4 battute (tollera l'attacco in levare)."""
+    return max(0, b - (b - fase + 1) % 4 + 1)
+
+
+def real_chord(bpm, scarto=5):
+    """Famiglie Real Chord della libreria EVM con velocita' (nel nome) vicina a quella della canzone."""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "real_chord.txt")
+    if not os.path.exists(p):
+        return []
+    w = [(x.strip(), re.search(r"_(\d{2,3})$", x.strip())) for x in open(p)]
+    w = [(abs(int(m[1]) - bpm), n) for n, m in w if m and abs(int(m[1]) - bpm) <= scarto]
+    return [n for _, n in sorted(w)]
+
+
+def righe_accordi(k, acc, seg):
+    mz, out = k.bar // seg, []
+    for b in range(0, k.nb, 4):
+        riga = []
+        for x in range(b, min(k.nb, b + 4)):
+            w = [nome(a) for a in acc[x * mz:(x + 1) * mz]]
+            riga.append(w[0] if len(set(w)) == 1 else "-".join(w))
+        out.append("%d: %s" % (b, " | ".join(riga)))
+    return out
+
+
+# ---------------------------------------------------------------- scrittura
+def vq(v):
+    o = [v & 127]
+    v >>= 7
+    while v:
+        o.append(v & 127 | 128)
+        v >>= 7
+    return bytes(reversed(o))
+
+
+def pulisci(w, lung):
+    fin, uso = [], {}
+    for s, d, p, v in sorted(w):
+        s = max(s, 4)
+        e = min(s + d, lung - 2)
+        if e - s < 5 or not 0 <= p < 128:
+            continue
+        if p in uso:
+            x = fin[uso[p]]
+            if s - x[0] < 12:
+                continue
+            if x[1] >= s:
+                fin[uso[p]] = (x[0], s - 1, p, x[3])
+        uso[p] = len(fin)
+        fin.append((s, e, p, v))
+    return fin
+
+
+def scrivi(path, k, S, M):
+    inv = {x: c for c, x in M.items()}
+    titolo = k.titolo.encode("ascii", "replace")[:30]
+    den = {1: 0, 2: 1, 4: 2, 8: 3, 16: 4}[k.metro[1]]
+    ev = [(0, 0, b"\xff\x03" + vq(len(titolo)) + titolo), (0, 1, b"\xff\x51\x03" + k.tempo),
+          (0, 2, bytes([255, 0x58, 4, k.metro[0], den, 24, 8])), (0, 3, b"\xff\x06\x0fAudya Style 1.0")]
+    t0 = k.bar
+    ordine = [a + x for x in "ABCD" for a in ("ARR", "FIL", "BRK")] + ["INT1", "INT2", "INT3", "END1", "END2", "END3"]
+    for sez in ordine:
+        nb, tr = S[sez]
+        for q in ("MAJ", "MIN", "SEV"):
+            m = f"{sez}_{q}".encode()
+            ev.append((t0, 0, b"\xff\x06" + bytes([len(m)]) + m))
+            if q != "MAJ":
+                t0 += k.bar
+                continue
+            for x in sorted(set(inv) | set(tr)):
+                if x in inv:
+                    c = inv[x]
+                    for a, b in ((7, max(40, k.valore(c, 7, 100))), (10, k.valore(c, 10, 64)),
+                                 (91, k.valore(c, 91, 40)), (93, 0), (0, 0)):
+                        ev.append((t0, 1, bytes([0xB0 | x - 1, a, b])))
+                    ev.append((t0 + 1, 1, bytes([0xC0 | x - 1, 0 if x == 10 else k.prog.get(c, 0)])))
+                for s, e, p, v in pulisci(tr.get(x, []), nb * k.bar):
+                    ev.append((t0 + s, 3, bytes([0x90 | x - 1, p, v])))
+                    ev.append((t0 + e, 2, bytes([0x80 | x - 1, p, 64])))
+            t0 += nb * k.bar
+    ev.sort(key=lambda x: x[:2])
+    o, last = b"", 0
+    for t, _, d in ev:
+        o += vq(t - last) + d
+        last = t
+    o += vq(t0 - last) + b"\xff\x2f\x00"
+    with open(path, "wb") as f:
+        f.write(b"MThd" + struct.pack(">IHHH", 6, 0, 1, TPQ) + b"MTrk" + struct.pack(">I", len(o)) + o)
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("midi")
+    a.add_argument("-o", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "stili"))
+    for y in "ABCD":
+        a.add_argument("--" + y, metavar="DOVE", help="consiglio per l'Arranger " + y)
+    a.add_argument("--da-zero", action="store_true", help="dimentica le indicazioni salvate")
+    x = a.parse_args()
+    k = Canzone(x.midi)
+    base = os.path.splitext(os.path.basename(x.midi))[0]
+    k.titolo = re.sub(r"[^A-Z0-9]+", "_", base.upper()).strip("_")
+    os.makedirs(x.o, exist_ok=True)
+    via = os.path.join(x.o, k.titolo)
+    ind = {}
+    if os.path.exists(via + ".json") and not x.da_zero:
+        ind = json.load(open(via + ".json")).get("indicazioni", {})
+    r, _ = ruoli(k, ind)
+    fase = forma(k, r, ind)[3]
+    for y in "ABCD":
+        if getattr(x, y):
+            ind.setdefault("arranger", {})[y] = battuta_da(k, getattr(x, y), fase)
+    S, M, scheda, mp = crea(k, ind)
+    kst = os.path.join(x.o, "90#%" + k.titolo + "-auto.KST")
+    scrivi(kst, k, S, M)
+    with open(via + ".json", "w") as f:
+        json.dump(scheda, f, ensure_ascii=False, indent=1)
+    with open(via + "-mappa.txt", "w") as f:
+        f.write(mp)
+    print(json.dumps(scheda, ensure_ascii=False, indent=1))
+    print("scritto", os.path.normpath(kst))
+
+
+if __name__ == "__main__":
+    main()

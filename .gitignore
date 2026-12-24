@@ -1,0 +1,14 @@
+# Canzoni, testi e stili: mai nel repository (diritti di terzi)
+basi_midi/
+stili/
+*.mid
+*.MID
+*.kar
+*.KAR
+*.kst
+*.KST
+*-mappa.txt
+
+__pycache__/
+*.pyc
+.venv/
