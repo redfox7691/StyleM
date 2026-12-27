@@ -765,7 +765,7 @@ def crea(k, ind):
         accordi=righe_accordi(k, acc, seg), fase_griglia=fase, fill_trovati=fill, fill_buoni=ordine_f, stop_trovati=stop,
         arranger=scelte, intro=dict(battute=intro, tonalita=ton["INT3"]), finale=dict(battute=finale, tonalita=ton["END3"]),
         note_ridotte="%d su %d" % (conta["ridotte"], sum(conta.values())),
-        code_dei_break=code, real_chord_vicini=real_chord(k.bpm), indicazioni=ind)
+        code_dei_break=code, real_chord_vicini=real_chord(k.bpm, k.metro), indicazioni=ind)
     return S, M, scheda, righe_mappa(k, accomp, acc, seg, dove, set(stop), fase)
 
 
@@ -833,13 +833,17 @@ def aggancia(b, fase):
     return max(0, b - (b - fase + 1) % 4 + 1)
 
 
-def real_chord(bpm, scarto=5):
-    """Famiglie Real Chord della libreria EVM con velocita' (nel nome) vicina a quella della canzone."""
+def real_chord(bpm, metro=(4, 4), scarto=5):
+    """Real Chord di fabbrica (serie Event) con velocita' vicina a quella della canzone; i ritmi in tre solo per i metri in tre."""
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "real_chord.txt")
     if not os.path.exists(p):
         return []
-    w = [(x.strip(), re.search(r"_(\d{2,3})$", x.strip())) for x in open(p)]
-    w = [(abs(int(m[1]) - bpm), n) for n, m in w if m and abs(int(m[1]) - bpm) <= scarto]
+    w = []
+    for n in open(p).read().split("\n"):
+        m = re.search(r"_(\d{2,3})$", n.strip())
+        in_tre = bool(re.search("WALT?Z|MAZURKA|TARANTELLA", n))
+        if m and abs(int(m[1]) - bpm) <= scarto and in_tre == (metro[0] % 3 == 0):
+            w.append((abs(int(m[1]) - bpm), n.strip()))
     return [n for _, n in sorted(w)]
 
 

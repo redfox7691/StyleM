@@ -295,7 +295,7 @@ function disegna() {
   $("#quante-fuori").textContent = fuori.length;
   $("#fuori tbody").replaceChildren(...fuori.map(([c, t]) => el("tr", {}, chi(c, t), el("td", {}, menu(c, t)), el("td", {}, t.ruolo === "accompagnamento" ? T("oltre_cinque") : grande(t.perche)))));
 
-  $("#real-chord").textContent = s.real_chord_vicini.length ? T("real_chord", { bpm: Math.round(s.bpm), nomi: s.real_chord_vicini.slice(0, 6).join(", ") }) : "";
+  $("#real-chord").textContent = s.real_chord_vicini.length ? T("real_chord", { bpm: Math.round(s.bpm), nomi: s.real_chord_vicini.slice(0, 10).join(", ") }) : "";
   $("#accordi-canzone").replaceChildren(el("span", {}, T("nella_canzone")), ...esito.accordi.map(([f, t]) => el("button", { "data-acc": f + t, onclick: () => mettiAccordo({ f, t }) }, nomeAccordo(f, t))));
   disegnaStoria();
   segna();

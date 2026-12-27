@@ -137,7 +137,7 @@ song and the original MIDI file still apply.
 - `testi.py` and `web/testi.js`: all the texts, one column per language.
 - `web.py` and `web/`: the interface. `web/vendor/` holds SpessaSynth (Apache 2.0), the Barlow typeface (OFL) and
   the GeneralUser GS SoundFont by S. Christian Collins ([its licence](web/vendor/LICENSE-generaluser.txt)).
-- `real_chord.txt`: names of the Real Chord families, to suggest those close to the song's tempo.
+- `real_chord.txt`: names of the factory Real Chord families of the Event series, to suggest those close to the song's tempo.
 - `m2s_prova.py`: the first experiment, with choices written by hand for one song.
 
 Names and comments in the code are in Italian. Songs, lyrics and styles are not part of the repository.

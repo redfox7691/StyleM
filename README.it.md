@@ -138,7 +138,7 @@ Restano i diritti di chi ha scritto la canzone e il file MIDI di partenza.
 - `testi.py` e `web/testi.js`: tutti i testi, una colonna per lingua.
 - `web.py` e `web/`: l'interfaccia. In `web/vendor/` ci sono SpessaSynth (Apache 2.0), il carattere Barlow (OFL) e il
   SoundFont GeneralUser GS di S. Christian Collins ([la sua licenza](web/vendor/LICENSE-generaluser.txt)).
-- `real_chord.txt`: nomi delle famiglie Real Chord, per suggerire quelle vicine al tempo della canzone.
+- `real_chord.txt`: nomi delle famiglie Real Chord di fabbrica della serie Event, per suggerire quelle vicine al tempo della canzone.
 - `m2s_prova.py`: la prima prova, con le scelte scritte a mano per una canzone.
 
 Canzoni, testi e stili non fanno parte del repository. Progetto personale e indipendente: Ketron, Event, EVM e Globe sono
