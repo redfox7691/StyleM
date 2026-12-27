@@ -33,7 +33,7 @@ def vl(b, i):
             return v, i
 
 
-VOCE = re.compile(r"melod|voice|voce|vocal|\bcant[oae]|\blead voc|\bsing|solista|\bvox\b", re.I)
+VOCE = re.compile(r"m[eé]lod|voice|voce|vocal|voix|\bvoz|\bcant[oae]|\bchant|gesang|stimme|\bsing|solista|\bvox\b", re.I)
 
 
 class Errore(Exception):

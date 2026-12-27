@@ -1,6 +1,6 @@
 # StyleM
 
-[English](README.md) · **Italiano**
+[English](README.md) · **Italiano** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
 **Trasforma un file MIDI in un file KST pronto da usare negli arranger Ketron della serie Event.** Style + MIDI = StyleM.
 
@@ -30,7 +30,7 @@ python3 web.py --suoni mio.sf2       # con un SoundFont a scelta per l'ascolto
 La canzone è un nastro di pezzi da 4 battute: si tocca un pezzo per darlo ad A, B, C o D e lo stile si ricalcola
 mentre suona. Si scelgono tracce, batteria, fill, lunghezza, Retrigger e Close; ogni scelta si può annullare.
 Accordi dai pulsanti, dal giro della canzone o da una tastiera MIDI; ascolto sul computer o su una porta MIDI.
-La pagina è in italiano e in inglese: si sceglie in alto, e all'inizio segue la lingua del browser.
+La pagina è in italiano, inglese, francese, tedesco e spagnolo: si sceglie in alto, e all'inizio segue la lingua del browser.
 Tasti: 1-4 per gli Arranger, F fill, B break, spazio per avviare e fermare.
 
 StyleM gira **dentro il browser** (Pyodide): nessuna canzone viene caricata altrove. `web.py` serve solo i file della
@@ -52,7 +52,7 @@ python3 m2s.py canzone.mid --da-zero              # dimentica i consigli salvati
 python3 m2s.py canzone.mid --lang en              # messaggi e accordi in inglese
 ```
 
-La lingua è quella del sistema: italiano se è italiano, altrimenti inglese. Vale anche per `web.py`.
+La lingua è quella del sistema se è una delle cinque (`it`, `en`, `fr`, `de`, `es`), altrimenti inglese. Vale anche per `web.py`.
 
 In `stili/` (o nella cartella data con `-o`) scrive:
 
@@ -62,7 +62,7 @@ In `stili/` (o nella cartella data con `-o`) scrive:
 
 I consigli stanno nel blocco `indicazioni` della scheda e valgono anche le volte dopo. Si possono scrivere a mano
 (battute contate da 0, canali da 1). I nomi delle chiavi e dei valori sono gli stessi in tutte le lingue; gli accordi si
-possono scrivere nei due modi, `Lam` o `Am`:
+possono scrivere in ogni modo, `Lam`, `Am`, `H` o `Ré`:
 
 | Chiave | Esempio |
 | --- | --- |

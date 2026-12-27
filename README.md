@@ -1,6 +1,6 @@
 # StyleM
 
-**English** · [Italiano](README.it.md)
+**English** · [Italiano](README.it.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
 **Turns a MIDI file into a KST file ready to use on Ketron Event series arrangers.** Style + MIDI = StyleM.
 
@@ -30,7 +30,7 @@ python3 web.py --sounds my.sf2       # with a SoundFont of your choice for liste
 The song is a strip of 4-bar sections: tap one to give it to A, B, C or D, and the style is worked out again while it plays.
 You choose tracks, drums, fill, length, Retrigger and Close; every choice can be undone.
 Chords come from the buttons, from the song or from a MIDI keyboard; you listen on the computer or through a MIDI port.
-The page is in English and Italian: choose at the top; it starts in your browser's language.
+The page is in English, Italian, French, German and Spanish: choose at the top; it starts in your browser's language.
 Keys: 1-4 for the Arrangers, F fill, B break, space to start and stop.
 
 StyleM runs **inside the browser** (Pyodide): no song is uploaded anywhere. `web.py` only serves the files in this folder,
@@ -52,7 +52,7 @@ python3 m2s.py song.mid --from-scratch         # forgets the saved hints
 python3 m2s.py song.mid --lang it              # messages and chords in Italian
 ```
 
-The language is the system's: Italian if that is Italian, otherwise English. The same goes for `web.py`.
+The language is the system's if it is one of the five (`it`, `en`, `fr`, `de`, `es`), otherwise English. The same goes for `web.py`.
 
 It writes to `stili/` ("styles"), or to the folder given with `-o`:
 
@@ -61,7 +61,7 @@ It writes to `stili/` ("styles"), or to the folder given with `-o`:
 - `TITLE.json`: a sheet with the choices made.
 
 Hints live in the `indicazioni` block of the sheet and apply next time too. You can write them by hand (bars count from 0,
-channels from 1). Keys and values are Italian words, the same in every language; chords can be written either way, `Am` or `Lam`:
+channels from 1). Keys and values are Italian words, the same in every language; chords can be written any way, `Am`, `Lam`, `H` or `Ré`:
 
 | Key | Meaning | Example |
 | --- | --- | --- |

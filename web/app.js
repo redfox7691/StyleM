@@ -344,7 +344,7 @@ function mettiAccordo(a) { tipoAcc = a.t; sorgente.giro = $("#giro").checked = f
 function disegnaTasti() {
   $("#fondamentali").replaceChildren(...note().map((n, f) => el("button", { "data-f": f, onclick: () => mettiAccordo({ f, t: tipoAcc }) }, n)));
   $("#tipi").replaceChildren(...TIPI.map((t) => el("button", { role: "radio", "data-tipo": t, onclick: () => mettiAccordo({ f: sorgente.acc.f, t }) }, T(t))));
-  for (const d of $$(".lingue")) d.replaceChildren(...Object.entries(LINGUE).map(([l, n]) => el("button", { lang: l, "aria-pressed": l === quale(), onclick: () => parla(l) }, n)));
+  for (const d of $$(".lingue")) d.replaceChildren(...Object.entries(LINGUE).map(([l, n]) => el("button", { lang: l, "aria-pressed": l === quale(), title: n, "aria-label": n, onclick: () => parla(l) }, d.closest("header") ? l.toUpperCase() : n)));
   document.title = canzone ? `${nomeFile}, StyleM` : T("titolo_pagina");
 }
 /** Cambia lingua senza fermare la musica: il motore ridice gli stessi risultati nella lingua nuova. */

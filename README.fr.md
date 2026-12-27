@@ -1,0 +1,58 @@
+# StyleM
+
+[English](README.md) · [Italiano](README.it.md) · **Français** · [Deutsch](README.de.md) · [Español](README.es.md)
+
+**Transforme un fichier MIDI en un fichier KST prêt à l'emploi sur les arrangeurs Ketron de la série Event.** Style + MIDI = StyleM.
+
+**[Essayez-le tout de suite](https://redfox7691.github.io/StyleM/)** dans le navigateur : rien à installer, et vos fichiers MIDI restent sur votre ordinateur.
+
+Donnez-lui un morceau, il vous rend un style complet : Arrangers A-D, Fills, Breaks, trois Intros et trois Endings. Ajustez-le
+ensuite en quelques clics, en écoutant aussitôt le résultat, puis terminez-le sur l'instrument : sons, mixage et Real Chord.
+
+L'idée : un style convient à beaucoup de morceaux justement parce qu'il a oublié l'harmonie de celui dont il vient. StyleM garde
+le rythme, le registre et le dessin des parties, et ramène les notes aux degrés d'un accord de Do. Le morceau reste
+reconnaissable dans l'Intro 3 et l'End 3.
+
+**Instruments.** Essayé sur un EVM, avec plusieurs morceaux. Event, Event X et Globe sont de la même famille et devraient
+fonctionner de la même façon, mais personne ne les a encore essayés : si vous en avez un, [racontez-nous](https://github.com/redfox7691/StyleM/issues).
+
+Les volumes demandent souvent une retouche sur l'instrument. Le projet est jeune : critiques, idées et morceaux ratés sont les bienvenus.
+
+## Mode d'emploi
+
+1. Ouvrez la [page](https://redfox7691.github.io/StyleM/) et déposez un fichier MIDI.
+2. Appuyez sur « Jouer ». Les accords viennent des boutons, du morceau ou d'un clavier MIDI.
+3. Si un passage ne vous convainc pas, touchez-en un autre : le style change pendant qu'il joue. Vous choisissez aussi les pistes,
+   la batterie, le fill, la longueur, Retrigger et Close ; tout peut être annulé.
+4. « Télécharger le style », puis copiez le fichier parmi les User Styles de l'instrument.
+
+La page est en français, italien, anglais, allemand et espagnol : la langue se choisit en haut.
+Touches : 1-4 pour les Arrangers, F pour le fill, B pour le break, espace pour démarrer et arrêter.
+
+L'écoute sert à choisir : c'est la page qui calcule les accords, et l'instrument peut les jouer autrement.
+
+## Sur votre ordinateur
+
+Avec Python 3.9 ou plus récent, sans rien d'autre :
+
+```
+python3 web.py                       # ouvre la page dans le navigateur
+python3 m2s.py morceau.mid           # crée le style en ligne de commande
+python3 m2s.py --help                # toutes les options, en français
+```
+
+## Limites connues
+
+- Si le MIDI n'a pas de paroles, la mélodie est devinée : si le chant se retrouve dans le style, donnez à sa piste le rôle « mélodie ».
+- Les fichiers MIDI aux mesures irrégulières peuvent sortir de la grille.
+- Le tempo et la mesure sont ceux du début du morceau.
+
+## Licence
+
+[GPL 3.0](LICENSE) ou ultérieure : vous pouvez utiliser, étudier, modifier et redistribuer StyleM ; une version modifiée que vous
+distribuez doit rester libre elle aussi. Les styles que vous créez sont à vous : la licence concerne le programme, pas ce qu'il
+produit. Les droits des auteurs du morceau et du fichier MIDI d'origine restent valables.
+
+Le raisonnement du programme, le format KST et les options de la fiche sont décrits dans le [README en anglais](README.md).
+
+Projet personnel et indépendant : Ketron, Event, EVM et Globe sont des noms de Ketron, qui n'a aucun lien avec StyleM.
