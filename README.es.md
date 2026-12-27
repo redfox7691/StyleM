@@ -22,6 +22,7 @@ empieza en el idioma del navegador y se cambia en el menú de arriba, incluso mi
 ningún nativo: si algo te suena raro, [dínoslo](https://github.com/redfox7691/StyleM/issues).
 
 **Versión.** Está escrita al final de la página (o `python3 m2s.py --version`): indícala cuando informes de algo.
+[Qué ha cambiado en cada versión](https://redfox7691.github.io/StyleM/web/#novita).
 
 **Instrumentos.** Probado en un EVM y en un Event 61, con varias canciones. Event X y Globe son de la misma familia y deberían funcionar
 igual, pero nadie los ha probado todavía: si tienes uno, [cuéntanos qué tal](https://github.com/redfox7691/StyleM/issues).

@@ -52,6 +52,13 @@ button:disabled { opacity: .45; cursor: default; }
 footer { display: flex; flex-wrap: wrap; gap: 4px 22px; max-width: 720px; margin: 0 auto; padding: 0 24px 28px; font-size: 15px; }
 footer a { color: inherit; opacity: .8; padding: 6px 0; }
 footer a:hover { opacity: 1; }
+#novita { flex-basis: 100%; }
+#novita summary { width: fit-content; padding: 6px 0; cursor: pointer; }
+#novita dl { display: grid; grid-template-columns: max-content minmax(0, 68ch); gap: 14px 28px; margin: 10px 0 0; padding-top: 16px; border-top: 1px solid var(--riga); font-size: 16px; }
+#novita dt b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#novita time { display: block; color: var(--secondo); font-size: 15px; }
+#novita dd { margin: 0; display: grid; gap: 6px; align-content: start; }
+@media (max-width: 560px) { #novita dl { grid-template-columns: minmax(0, 1fr); gap: 4px; } #novita dd { margin-bottom: 14px; } #novita time { display: inline; margin-left: 6px; } }
 #lavoro:not([hidden]) ~ footer { max-width: 1500px; }
 
 /* lavoro */

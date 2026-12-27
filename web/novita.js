@@ -1,0 +1,39 @@
+// Copyright (C) 2026 Claudio Bizzarri
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Storia delle versioni, dalla piu' recente: [versione, giorno, cambiamenti], ogni cambiamento in [italiano, inglese, francese, tedesco, spagnolo].
+// Solo cio' che nota chi usa la pagina. La prima riga deve avere lo stesso numero di VERSIONE in ../testi.py.
+export const NOVITA = [
+  ["0.9.9", "2026-12-27", [
+    ["La storia delle versioni, qui in fondo alla pagina.", "The version history, here at the bottom of the page.", "L'historique des versions, ici en bas de page.", "Die Versionsgeschichte, hier unten auf der Seite.", "El historial de versiones, aquí al final de la página."],
+  ]],
+  ["0.9.8", "2026-12-27", [
+    ["Ending 3 resta nella tonalità dell'intro, a meno che la canzone finisca chiaramente in un'altra.", "Ending 3 stays in the key of the intro, unless the song clearly ends in another one.", "Ending 3 reste dans la tonalité de l'intro, sauf si le morceau finit clairement dans une autre.", "Ending 3 bleibt in der Tonart des Intros, außer der Song endet eindeutig in einer anderen.", "Ending 3 se queda en la tonalidad de la intro, salvo que la canción termine claramente en otra."],
+  ]],
+  ["0.9.7", "2026-12-27", [
+    ["Intro 3 ed Ending 3 si scelgono con un tocco e durano quanto serve: anche un'introduzione lunga ci sta tutta.", "Intro 3 and Ending 3 are chosen with one tap and last as long as needed: even a long introduction fits in full.", "Intro 3 et Ending 3 se choisissent d'une touche et durent le temps qu'il faut : même une longue introduction y tient en entier.", "Intro 3 und Ending 3 wählen Sie mit einem Tipp, und sie dauern so lange wie nötig: Auch ein langes Intro passt ganz hinein.", "Intro 3 y Ending 3 se eligen con un toque y duran lo necesario: hasta una introducción larga cabe entera."],
+    ["Se i pezzi cominciano a metà di una frase, due frecce li spostano tutti di una battuta.", "If the pieces start in the middle of a phrase, two arrows move them all by one bar.", "Si les morceaux commencent au milieu d'une phrase, deux flèches les décalent tous d'une mesure.", "Beginnen die Teile mitten in einer Phrase, verschieben zwei Pfeile alle um einen Takt.", "Si los fragmentos empiezan a mitad de una frase, dos flechas los mueven todos un compás."],
+    ["Si può ascoltare la canzone intera prima di scegliere.", "You can listen to the whole song before choosing.", "On peut écouter le morceau entier avant de choisir.", "Sie können den ganzen Song anhören, bevor Sie wählen.", "Se puede escuchar la canción entera antes de elegir."],
+  ]],
+  ["0.9.6", "2026-12-27", [
+    ["Corretto: fermando l'ascolto, alcune note restavano appese.", "Fixed: some notes kept sounding after pressing stop.", "Corrigé : à l'arrêt de l'écoute, certaines notes restaient tenues.", "Behoben: Beim Stoppen klangen einige Noten weiter.", "Corregido: al parar, algunas notas se quedaban sonando."],
+  ]],
+  ["0.9.5", "2026-12-27", [
+    ["I Real Chord suggeriti sono solo quelli di fabbrica, e quelli in tre quarti solo per canzoni in tre quarti.", "Only factory Real Chords are suggested, and those in three-four only for songs in three-four.", "Seuls les Real Chords d'usine sont proposés, et ceux à trois temps uniquement pour les morceaux à trois temps.", "Vorgeschlagen werden nur Real Chords ab Werk, und solche im Dreivierteltakt nur für Songs im Dreivierteltakt.", "Solo se sugieren Real Chords de fábrica, y los de tres por cuatro solo para canciones en tres por cuatro."],
+  ]],
+  ["0.9.4", "2026-12-27", [
+    ["La tonalità di Intro 3 ed Ending 3 si può correggere a mano.", "The key of Intro 3 and Ending 3 can be corrected by hand.", "La tonalité d'Intro 3 et d'Ending 3 peut être corrigée à la main.", "Die Tonart von Intro 3 und Ending 3 lässt sich von Hand korrigieren.", "La tonalidad de Intro 3 y Ending 3 se puede corregir a mano."],
+    ["La tonalità viene riconosciuta meglio.", "The key is recognised more reliably.", "La tonalité est mieux reconnue.", "Die Tonart wird zuverlässiger erkannt.", "La tonalidad se reconoce mejor."],
+  ]],
+  ["0.9.3", "2026-12-27", [
+    ["Riff: ogni Arranger può tenere il giro di accordi originale della canzone.", "Riff: each Arranger can keep the original chord sequence of the song.", "Riff : chaque Arranger peut garder la suite d'accords originale du morceau.", "Riff: Jeder Arranger kann die originale Akkordfolge des Songs behalten.", "Riff: cada Arranger puede conservar la secuencia de acordes original de la canción."],
+  ]],
+  ["0.9.2", "2026-12-27", [
+    ["Corretto: in alcune canzoni Intro 3 ed Ending 3 uscivano in una tonalità diversa dal resto.", "Fixed: in some songs Intro 3 and Ending 3 came out in a different key from the rest.", "Corrigé : dans certains morceaux, Intro 3 et Ending 3 sortaient dans une autre tonalité que le reste.", "Behoben: Bei einigen Songs standen Intro 3 und Ending 3 in einer anderen Tonart als der Rest.", "Corregido: en algunas canciones Intro 3 y Ending 3 salían en una tonalidad distinta del resto."],
+  ]],
+  ["0.9.1", "2026-12-27", [
+    ["La lingua si sceglie da un menu.", "The language is chosen from a menu.", "La langue se choisit dans un menu.", "Die Sprache wird in einem Menü gewählt.", "El idioma se elige en un menú."],
+  ]],
+  ["0.9.0", "2026-12-27", [
+    ["Prima versione numerata, in cinque lingue.", "First numbered version, in five languages.", "Première version numérotée, en cinq langues.", "Erste nummerierte Version, in fünf Sprachen.", "Primera versión numerada, en cinco idiomas."],
+  ]],
+];

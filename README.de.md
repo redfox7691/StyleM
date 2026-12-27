@@ -23,6 +23,7 @@ von Muttersprachlern geprüft: Wenn etwas seltsam klingt, [sagen Sie es uns](htt
 In den Akkordnamen bleibt H ein H, das deutsche B steht als Bb: So gibt es keine Verwechslung.
 
 **Version.** Sie steht unten auf der Seite (oder `python3 m2s.py --version`): Bitte geben Sie sie an, wenn Sie etwas melden.
+[Was sich in jeder Version geändert hat](https://redfox7691.github.io/StyleM/web/#novita).
 
 **Instrumente.** Auf einem EVM und auf einem Event 61 mit mehreren Songs ausprobiert. Event X und Globe gehören zur selben Familie und
 sollten genauso funktionieren, aber das hat noch niemand getestet: Wenn Sie eines davon haben, [berichten Sie uns](https://github.com/redfox7691/StyleM/issues).

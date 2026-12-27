@@ -22,6 +22,7 @@ starts in your browser's language and you can change it from the menu at the top
 checked by native speakers yet: if something sounds odd in your language, [tell us](https://github.com/redfox7691/StyleM/issues).
 
 **Version.** It is written at the bottom of the page (or `python3 m2s.py --version`): please mention it when you report something.
+[What changed in each version](https://redfox7691.github.io/StyleM/web/#novita).
 
 **Instruments.** Tried on an EVM and on an Event 61, with several songs. Event X and Globe belong to the same family and should work
 the same way, but nobody has tried them yet: if you have one, [tell us how it went](https://github.com/redfox7691/StyleM/issues).

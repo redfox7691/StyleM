@@ -1,7 +1,8 @@
 // Copyright (C) 2026 Claudio Bizzarri
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { Suonatore, riconosci } from "./suonatore.js";
-import { LINGUE, cambiaLingua, nomeAccordo, note, quale, scrivi, strumento, t as T, traduci } from "./testi.js";
+import { NOVITA } from "./novita.js";
+import { LINGUE, cambiaLingua, colonna, nomeAccordo, note, quale, scrivi, strumento, t as T, traduci } from "./testi.js";
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const ABCD = ["A", "B", "C", "D"];
@@ -401,7 +402,15 @@ let versione = "";
 function disegnaVersione() {
   $("#versione").textContent = `StyleM ${versione}`;
   $("#segnala").href = "https://github.com/redfox7691/StyleM/issues/new?body=" + encodeURIComponent(`\n\n---\nStyleM ${versione}, ${quale()}\n${navigator.userAgent}`);
+  const giorno = new Intl.DateTimeFormat(quale(), { dateStyle: "long", timeZone: "UTC" });
+  $("#novita dl").replaceChildren(...NOVITA.flatMap(([v, g, cose]) => [
+    el("dt", {}, el("b", {}, v), " ", el("time", { datetime: g }, giorno.format(new Date(g)))),
+    el("dd", {}, ...cose.map((c) => el("p", {}, colonna(c)))),
+  ]));
 }
+/** Un link a .../web/#novita apre la storia: comodo da mettere in un messaggio. */
+function apriNovita() { if (location.hash === "#novita") { $("#novita").open = true; $("#novita").scrollIntoView(); } }
+addEventListener("hashchange", apriNovita);
 fetch(new URL("../testi.py", import.meta.url)).then((r) => r.text()).then((s) => { versione = s.match(/^VERSIONE = "([^"]+)"/m)?.[1] ?? ""; disegnaVersione(); }).catch(() => { });
 /** Cambia lingua senza fermare la musica: il motore ridice gli stessi risultati nella lingua nuova. */
 async function parla(l) {
@@ -415,10 +424,10 @@ for (const m of $$(".lingua select")) {
   m.append(...Object.entries(LINGUE).map(([l, n]) => el("option", { value: l, lang: l }, n)));
   m.onchange = () => parla(m.value);
 }
-traduci(); scrivi("#stato-motore", "preparo"); disegnaTasti();
+traduci(); scrivi("#stato-motore", "preparo"); disegnaTasti(); apriNovita();
 addEventListener("keydown", (e) => {
   if ($("#lavoro").hidden || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== "checkbox") return;
-  if (e.key === " " && e.target.tagName !== "BUTTON" && e.target.type !== "checkbox") { e.preventDefault(); $("#play").click(); }
+  if (e.key === " " && !/^(BUTTON|SUMMARY)$/.test(e.target.tagName) && e.target.type !== "checkbox") { e.preventDefault(); $("#play").click(); }
   const n = "1234".indexOf(e.key);
   if (n >= 0) $(`.pad[data-arr=${ABCD[n]}]`).click();
   if (e.key === "f") premi("FIL");

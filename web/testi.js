@@ -34,6 +34,7 @@ const TESTI = {
   leggo: ["Leggo {nome}…", "Reading {nome}…", "Lecture de {nome}…", "{nome} wird gelesen…", "Leyendo {nome}…"],
   non_uso: ["Non riesco a usare {nome}: {perche}.", "Cannot use {nome}: {perche}.", "Impossible d'utiliser {nome} : {perche}.", "{nome} kann nicht verwendet werden: {perche}.", "No se puede usar {nome}: {perche}."],
   lingua: ["Lingua", "Language", "Langue", "Sprache", "Idioma"],
+  novita: ["Che cosa è cambiato nelle versioni", "What changed in each version", "Ce qui a changé dans chaque version", "Was sich in jeder Version geändert hat", "Qué ha cambiado en cada versión"],
   segnala: ["Segnala un problema", "Report a problem", "Signaler un problème", "Problem melden", "Informar de un problema"],
   // testata
   annulla: ["Annulla", "Undo", "Annuler", "Rückgängig", "Deshacer"],
@@ -146,6 +147,8 @@ export function t(chiave, valori = {}) {
   return TESTI[chiave][QUALE.indexOf(lingua)].replace(/\{(\w+)\}/g, (_, k) => valori[k]);
 }
 export const note = () => NOTE[lingua];
+/** Un testo scritto altrove, nelle stesse colonne di TESTI. */
+export const colonna = (testi) => testi[QUALE.indexOf(lingua)];
 export const strumento = (programma) => GM[lingua][programma - 1];
 export const nomeAccordo = (f, tipo, in_ = lingua) => NOTE[in_][f] + SIGLE[in_][tipo];
 
