@@ -6,6 +6,10 @@
 
 **[Jetzt ausprobieren](https://redfox7691.github.io/StyleM/)** im Browser: nichts zu installieren, und Ihre MIDI-Dateien bleiben auf Ihrem Computer.
 
+**Keine Zauberei: Sie wählen aus.** Die vollautomatische Umwandlung gelingt nur bei besonders einfachen Songs gut. Bei allen anderen ist sie ein
+erster Vorschlag: Hören Sie sich die Abschnitte an und wählen Sie von Hand die für A, B, C und D. Das dauert ein paar Minuten, und genau
+da entsteht ein guter Style.
+
 Sie geben einen Song hinein und bekommen einen kompletten Style: Arranger A-D, Fills, Breaks, drei Intros und drei Endings.
 Dann passen Sie ihn mit wenigen Klicks an, hören das Ergebnis sofort und machen ihn am Instrument fertig: Klänge, Mix und Real Chord.
 

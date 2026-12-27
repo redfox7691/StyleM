@@ -6,6 +6,10 @@
 
 **[Provalo subito](https://redfox7691.github.io/StyleM/)** nel browser: niente da installare, e i tuoi MIDI restano sul tuo computer.
 
+**Non è una magia: scegli tu.** La conversione tutta automatica funziona bene solo con brani particolarmente semplici. Con tutti gli altri è
+una prima proposta: ascolta i pezzi della canzone e scegli a mano quelli per A, B, C e D. Bastano un paio di minuti, ed è da lì
+che nasce un buono stile.
+
 Dai una canzone, ricevi uno stile completo: Arranger A-D, Fill, Break, tre Intro e tre Ending. Poi lo aggiusti con pochi clic,
 ascoltando subito il risultato, e lo finisci sullo strumento con suoni, mix e Real Chord.
 

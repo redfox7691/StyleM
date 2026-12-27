@@ -87,8 +87,9 @@ export class Suonatore {
 
   ferma(avvisa = true) {
     clearInterval(this.orologio);
-    this.suona = false; this.attesa = null; this.vive = [];
     this.uscita?.zitto();
+    this.taglia(this.ora());                                               // anche le note gia' in viaggio, che partono dopo lo stop
+    this.suona = false; this.attesa = null;
     if (avvisa) { this.sez = null; this.quando(); }
   }
 
@@ -131,7 +132,10 @@ export class Suonatore {
     } else { this.attesa = s; this.quando(); }
   }
 
-  taglia(t) { for (const n of this.vive) this.uscita?.off(n.c, n.q, t); this.vive = []; }
+  /** Una nota gia' prenotata non si puo' spegnere prima che parta: lo spegnimento arriverebbe a vuoto e resterebbe appesa. */
+  spegni(n, t) { this.uscita?.off(n.c, n.q, Math.max(t, n.da + 0.004)); }
+
+  taglia(t) { for (const n of this.vive) this.spegni(n, t); this.vive = []; }
 
   cambia(acc) {
     if (acc.f === this.acc.f && acc.t === this.acc.t) return;
@@ -147,10 +151,11 @@ export class Suonatore {
       if (n.c === 10 || n.c === 9) { restano.push(n); continue; }
       const q = trasponi(n.p, n.c, n.sez, this.acc, this.stile.close, this.riff(n.sez));
       if (q === n.q) { restano.push(n); continue; }
-      this.uscita.off(n.c, n.q, t);
+      this.spegni(n, t);
       if ((n.c === 5 || this.stile.retr.has(n.sez + n.c)) && n.fine - t > 0.06) {
-        this.uscita.on(n.c, q, n.v, t);
-        restano.push({ ...n, q });
+        const da = Math.max(t, n.da + 0.005);
+        this.uscita.on(n.c, q, n.v, da);
+        restano.push({ ...n, q, da });
       }                                                                    // senza Retrigger la parte tace fino alla nota dopo
     }
     this.vive = restano;
@@ -202,7 +207,7 @@ export class Suonatore {
       const doppia = this.vive.findIndex((n) => n.c === e.c && n.q === q);
       if (doppia >= 0) { this.uscita.off(e.c, q, t - 0.002); this.vive.splice(doppia, 1); }
       this.uscita.on(e.c, q, e.v, t);
-      this.vive.push({ c: e.c, p: e.p, q, v: e.v, fine, sez: this.sez });
+      this.vive.push({ c: e.c, p: e.p, q, v: e.v, da: t, fine, sez: this.sez });
     }
   }
 

@@ -6,6 +6,10 @@
 
 **[Pruébalo ahora](https://redfox7691.github.io/StyleM/)** en el navegador: no hay que instalar nada y tus archivos MIDI se quedan en tu ordenador.
 
+**No es magia: eliges tú.** La conversión totalmente automática solo funciona bien con canciones especialmente sencillas. En todas las demás es
+una primera propuesta: escucha los fragmentos de la canción y elige a mano los de A, B, C y D. Bastan un par de minutos, y de ahí
+sale un buen estilo.
+
 Le das una canción y te devuelve un estilo completo: Arrangers A-D, Fills, Breaks, tres Intros y tres Endings. Después lo ajustas
 con unos clics, oyendo el resultado al momento, y lo terminas en el instrumento con sonidos, mezcla y Real Chord.
 
