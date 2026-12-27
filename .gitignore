@@ -9,6 +9,11 @@ stili/
 *.KST
 *-mappa.txt
 
+web/vendor/pyodide/
+suoni/
+*.sf2
+*.sf3
+
 __pycache__/
 *.pyc
 .venv/

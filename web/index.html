@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StyleM: da MIDI a stile Ketron</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'><path fill='%237cc4b4' d='M0 3h1v1H0z'/><path fill='%23e3be4b' d='M1 2h1v2H1z'/><path fill='%23e88a45' d='M2 1h1v3H2z'/><path fill='%23c93a4e' d='M3 0h1v4H3z'/></svg>">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<section id="inizio">
+  <div class="insegna"><b>StyleM</b><div class="barra lingue" role="group" data-t-aria="lingua"></div></div>
+  <h1 data-t="che_canzone">Che canzone diventa uno stile?</h1>
+  <p id="stato-motore" role="status">Preparo il motore: la prima volta scarica circa 13 MB.</p>
+  <div id="deposito">
+    <p data-t="trascina">Trascina qui un file MIDI, oppure</p>
+    <label class="tasto forte" for="scegli-midi" data-t="scegli_file">Scegli il file</label>
+    <input id="scegli-midi" type="file" accept=".mid,.midi,.kar,audio/midi" class="nascosto">
+  </div>
+  <div id="basi" hidden>
+    <h2 data-t="tue_basi">Le tue basi</h2>
+    <ul></ul>
+  </div>
+</section>
+
+<main id="lavoro" hidden>
+  <header>
+    <div>
+      <h1 id="titolo"></h1>
+      <p id="dati"></p>
+    </div>
+    <div class="fila">
+      <button id="annulla" data-t="annulla" disabled>Annulla</button>
+      <button id="rifai" data-t="rifai" disabled>Rifai</button>
+      <button id="da-zero" data-t="da_zero">Riparti da zero</button>
+      <button id="altra" data-t="altra">Cambia canzone</button>
+      <button id="scarica" data-t="scarica">Scarica lo stile</button>
+      <button id="salva" class="forte" data-t="salva" hidden>Salva in stili</button>
+      <div class="barra lingue" role="group" data-t-aria="lingua"></div>
+    </div>
+  </header>
+
+  <section id="nastro" aria-labelledby="t-nastro">
+    <h2 id="t-nastro" data-t="da_dove">Da dove prendo <span id="chi" class="targa">A</span></h2>
+    <p id="aiuto-nastro" data-t="aiuto_nastro">Tocca un pezzo di 4 battute per usarlo. Il triangolo lo fa sentire com'è nella canzone.</p>
+    <div id="pezzi"></div>
+  </section>
+
+  <section id="pannello" aria-label="Arranger">
+    <div class="gruppo">
+      <h3>Intro</h3>
+      <div class="fila"><button class="pad" data-sez="INT1">1</button><button class="pad" data-sez="INT2">2</button><button class="pad" data-sez="INT3">3</button></div>
+    </div>
+    <div class="gruppo largo">
+      <h3>Arranger</h3>
+      <div class="fila" id="abcd">
+        <button class="pad arr A" data-arr="A">A</button><button class="pad arr B" data-arr="B">B</button><button class="pad arr C" data-arr="C">C</button><button class="pad arr D" data-arr="D">D</button>
+        <button class="pad" data-sez="FIL">Fill</button><button class="pad" data-sez="BRK">Break</button>
+      </div>
+    </div>
+    <div class="gruppo">
+      <h3>Ending</h3>
+      <div class="fila"><button class="pad" data-sez="END1">1</button><button class="pad" data-sez="END2">2</button><button class="pad" data-sez="END3">3</button></div>
+    </div>
+    <div class="gruppo">
+      <h3 id="posizione">Fermo</h3>
+      <button id="play" class="pad avvio">Suona</button>
+    </div>
+  </section>
+
+  <section id="accordi" aria-labelledby="t-accordi">
+    <div class="testata">
+      <h2 id="t-accordi" data-t="accordo">Accordo <output id="accordo">Do</output></h2>
+      <label class="spunta" data-t="segui_giro"><input type="checkbox" id="giro"> Segui il giro della canzone</label>
+      <label class="spunta" data-t="auto_fill"><input type="checkbox" id="auto-fill" checked> Fill quando cambio Arranger</label>
+    </div>
+    <div class="fila" id="accordi-canzone"></div>
+    <div class="fila" id="fondamentali"></div>
+    <div class="fila" id="tipi" role="radiogroup" data-t-aria="tipo_accordo"></div>
+  </section>
+
+  <div class="colonne">
+    <section id="regola" aria-labelledby="t-regola">
+      <h2 id="t-regola" data-t="come_suona">Come suona <span id="chi2" class="targa">A</span></h2>
+      <div id="regola-corpo"></div>
+    </section>
+
+    <section id="tracce" aria-labelledby="t-tracce">
+      <h2 id="t-tracce" data-t="chi_suona">Chi suona e dove</h2>
+      <div class="scorri"><table>
+        <thead><tr><th data-t="traccia">Traccia</th><th data-t="ruolo">Ruolo</th><th class="A">A</th><th class="B">B</th><th class="C">C</th><th class="D">D</th><th data-t-title="retrigger_cosa">Retrigger</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <details><summary data-t="fuori">Tracce lasciate fuori (<span id="quante-fuori"></span>)</summary>
+        <div class="scorri"><table id="fuori"><tbody></tbody></table></div></details>
+      <p id="real-chord"></p>
+    </section>
+  </div>
+
+  <section id="fondo">
+    <h2 data-t="suono_midi">Suono e MIDI</h2>
+    <div class="fila campi">
+      <label data-t="suona_su">Suona su <select id="uscita"><option value="" data-t="questo_computer">questo computer</option></select></label>
+      <label data-t="accordi_da">Accordi da <select id="entrata"><option value="" data-t="i_pulsanti">i pulsanti qui sopra</option></select></label>
+      <button id="midi" data-t="collega">Collega il MIDI</button>
+      <label class="tasto" for="scegli-sf" data-t="cambia_sf">Cambia SoundFont</label>
+      <input id="scegli-sf" type="file" accept=".sf2,.sf3,.dls" class="nascosto">
+      <label data-t="volume">Volume <input id="volume" type="range" min="0" max="100" value="70"></label>
+      <label data-t="tempo">Tempo <input id="bpm" type="number" min="40" max="250" step="1"></label>
+    </div>
+    <p id="suono" role="status"></p>
+    <p data-t="ascolto">L'ascolto serve a scegliere: gli accordi li calcola questa pagina e possono differire da quelli dell'EVM.</p>
+  </section>
+</main>
+
+<div id="avviso" role="alert" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

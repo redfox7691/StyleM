@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Claudio Bizzarri
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Prima prova m2s: "Una vita da mediano" -> stile Ketron .KST (solo MIDI).
 
 Uso: python3 m2s_prova.py canzone.mid uscita.KST

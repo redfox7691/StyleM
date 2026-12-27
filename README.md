@@ -1,79 +1,127 @@
-# m2s-ketron
+# StyleM
 
-Da un file MIDI di canzone a uno stile per **Ketron EVM / Event** (`.KST`, solo MIDI).
+**English** · [Italiano](README.it.md)
 
-L'idea: uno stile vale per tante canzoni proprio perché ha dimenticato l'armonia di quella da cui nasce.
-Dal MIDI si prendono ritmo, registro e disegno delle parti; le note si riducono ai gradi dell'accordo di Do.
-La canzone resta riconoscibile in Intro 3 ed End 3. Suoni, mix e Real Chord si rifiniscono sullo strumento.
+**Turns a MIDI file into a KST file ready to use on Ketron Event series arrangers.** Style + MIDI = StyleM.
 
-Stato: funziona, ma è giovane. Provato su un EVM con una canzone; il resto è in collaudo.
+Give it a song and get a complete style: Arrangers A-D, Fills, Breaks, three Intros and three Endings. Then adjust it with a few
+clicks, hearing the result straight away, and finish it on the instrument with sounds, mix and Real Chord.
 
-## Uso
+The idea: a style works for many songs precisely because it has forgotten the harmony of the one it came from. StyleM takes
+rhythm, register and the shape of the parts from the MIDI file, and reduces the notes to the degrees of a C chord. The song
+itself stays recognisable in Intro 3 and End 3.
 
-Serve solo Python 3.9 o successivo, nessuna dipendenza.
+**Instruments.** Tried on an EVM. Event, Event X and Globe belong to the same family and should work the same way, but nobody
+has tried them yet: if you have one, [tell us how it went](https://github.com/redfox7691/stylem/issues).
+
+The project is young: criticism, ideas and songs that come out badly are all welcome.
+
+## With the interface
 
 ```
-python3 m2s.py canzone.mid                        # sceglie tutto da solo
-python3 m2s.py canzone.mid --A 1:24 --D 57        # consigli: tempo o battuta
-python3 m2s.py canzone.mid --B "parole cantate"   # consiglio: un verso del testo
-python3 m2s.py canzone.mid --da-zero              # dimentica i consigli salvati
+python3 web.py                       # opens http://127.0.0.1:8765/web/ in the browser
+python3 web.py --sounds my.sf2       # with a SoundFont of your choice for listening
 ```
 
-In `stili/` (o nella cartella data con `-o`) scrive:
+The song is a strip of 4-bar sections: tap one to give it to A, B, C or D, and the style is worked out again while it plays.
+You choose tracks, drums, fill, length, Retrigger and Close; every choice can be undone.
+Chords come from the buttons, from the song or from a MIDI keyboard; you listen on the computer or through a MIDI port.
+The page is in English and Italian: choose at the top; it starts in your browser's language.
+Keys: 1-4 for the Arrangers, F fill, B break, space to start and stop.
 
-- `90#%TITOLO-auto.KST`: lo stile, da copiare fra gli User Style;
-- `TITOLO-mappa.txt`: la canzone in righe di 4 battute, per scegliere a occhio il pezzo da consigliare;
-- `TITOLO.json`: la scheda con le scelte fatte.
+StyleM runs **inside the browser** (Pyodide): no song is uploaded anywhere. `web.py` only serves the files in this folder,
+is only reachable from this computer and saves to `stili/`. The first time it needs the network to download Pyodide
+(about 13 MB); to do without, put a copy of the `pyodide` npm package in `web/vendor/pyodide/`.
 
-I consigli stanno nel blocco `indicazioni` della scheda e valgono anche le volte dopo. Si possono scrivere a mano
-(battute contate da 0, canali da 1):
+Playback is there to help you choose: the page works out the chords, and the instrument may voice them differently.
 
-| Chiave | Esempio |
-| --- | --- |
-| `arranger` | `{"A": 25}` |
-| `accordi` | `{"26": "Re", "26.5": "Lam"}` (`.5` = seconda metà della battuta) |
-| `ruoli` | `{"13": "escluso"}` (`basso`, `melodia`, `accompagnamento`, `escluso`) |
-| `fill`, `stop` | `[20, 24, 28]` |
-| `fill_scelti` | `{"D": 60}` |
-| `intro`, `finale` | `[1, 4]` |
+## From the command line
 
-## Come ragiona
+It needs Python 3.9 or later and nothing else.
 
-1. **Ruoli.** La melodia è la traccia i cui attacchi coincidono con le sillabe del testo. Fuori effetti, assoli
-   (molti pitch bend), cori che seguono la melodia e tracce rare.
-2. **Accordi.** Uno per mezza battuta: maggiore, minore, diminuito, sus, con peso forte al basso (Viterbi).
-3. **Forma.** Fill e stop dalla batteria; da lì la griglia delle frasi di 4 battute.
-4. **Arranger A-D.** Tracce per accumulo. In A stick e charleston, in B e C il rullante, in D la batteria della canzone.
-5. **Break.** Quattro diversi, con le code prese dai fill della canzone.
+```
+python3 m2s.py song.mid                        # chooses everything by itself
+python3 m2s.py song.mid --A 1:24 --D 57        # hints: a time or a bar
+python3 m2s.py song.mid --B "words sung"       # hint: a line of the lyrics
+python3 m2s.py song.mid --close                # chords to the nearest notes
+python3 m2s.py song.mid --from-scratch         # forgets the saved hints
+python3 m2s.py song.mid --lang it              # messages and chords in Italian
+```
 
-## Formato KST (stili solo MIDI)
+The language is the system's: Italian if that is Italian, otherwise English. The same goes for `web.py`.
 
-Ricavato da stili esistenti e dalla guida Ketron
+It writes to `stili/` ("styles"), or to the folder given with `-o`:
+
+- `90#%TITLE-auto.KST`: the style, to be copied among the User Styles;
+- `TITLE-mappa.txt`: a map of the song in 4-bar lines, to pick a section by eye;
+- `TITLE.json`: a sheet with the choices made.
+
+Hints live in the `indicazioni` block of the sheet and apply next time too. You can write them by hand (bars count from 0,
+channels from 1). Keys and values are Italian words, the same in every language; chords can be written either way, `Am` or `Lam`:
+
+| Key | Meaning | Example |
+| --- | --- | --- |
+| `arranger` | first bar of each Arranger | `{"A": 25}` |
+| `accordi` | chords | `{"26": "D", "26.5": "Am"}` (`.5` = second half of the bar) |
+| `ruoli` | track roles | `{"13": "escluso"}` (`basso` bass, `melodia` melody, `accompagnamento` accompaniment, `escluso` left out) |
+| `fill`, `stop` | bars with a fill or a stop | `[20, 24, 28]` |
+| `fill_scelti` | fill for each Arranger | `{"D": 60}` |
+| `intro`, `finale` | first and last bar of intro and ending | `[1, 4]` |
+| `tracce` | tracks in each Arranger | `{"A": [3], "D": [3, 6, 11]}` |
+| `batteria` | drums | `{"A": "stick"}` (`stick` side stick, `leggera` light, `piena` full, `canzone` from the song) |
+| `battute` | length in bars | `{"A": 8}` |
+| `mezzo_fill` | small break at bar four | `{"C": true}` |
+| `retrigger` | held notes restart on the new chord | `{"11": true}` |
+| `close` | chords to the nearest notes | `true` |
+
+## How it thinks
+
+1. **Roles.** The melody is the track whose note starts match the syllables of the lyrics. Effects, solos (many pitch
+   bends), backing vocals that follow the melody and tracks that rarely play are left out.
+2. **Chords.** One per half bar: major, minor, diminished or sus, with a strong weight on the bass (Viterbi).
+3. **Form.** Fills and stops come from the drums; from there, the grid of 4-bar phrases.
+4. **Arrangers A-D.** Tracks build up. A has side stick and hi-hat, B and C the snare, D the song's own drums.
+   Eight bars if the phrase carries on well, otherwise four.
+5. **Breaks.** Four different ones, with endings taken from the song's fills.
+
+## The KST format (MIDI-only styles)
+
+Worked out from existing styles and from Ketron's guide
 [Creating a new style](https://shop.ketron.it/en/f-a-q-2/come-creare-un-nuovo-style).
 
-- Standard MIDI File formato 0, 480 tick per quarto.
-- Primo marker `Audya Style 1.0`; dalla seconda battuta `ARRA_MAJ`, `ARRA_MIN`, `ARRA_SEV`, `FILA_MAJ`, `BRKA_MAJ`…
-  `INT1`-`INT3`, `END1`-`END3`. Le sezioni MIN e SEV possono restare vuote: una battuta senza eventi.
-- Canali: 5 basso, 6-7-8-11-12 accordi, 9 groove, 10 batteria, 13 comandi per l'accordo lungo della chitarra audio
-  (note 2, 3, 4).
-- Dopo la traccia lo strumento aggiunge una coda propria (firma `KSH`) con posizioni delle sezioni e Modeling.
-  Non va scritta né copiata: la crea l'EVM quando si salva lo stile.
+- Standard MIDI File, format 0, 480 ticks per quarter note.
+- First marker `Audya Style 1.0`; from the second bar `ARRA_MAJ`, `ARRA_MIN`, `ARRA_SEV`, `FILA_MAJ`, `BRKA_MAJ`…
+  `INT1`-`INT3`, `END1`-`END3`. MIN and SEV sections may stay empty: one bar with no events.
+- Channels: 5 bass, 6-7-8-11-12 chords, 9 groove, 10 drums, 13 commands for the audio guitar's long chord (notes 2, 3, 4).
+- After the track comes a 65544-byte tail (signature `KSHP`) with the style's parameters: section positions, volumes,
+  Modeling, **Retrigger** and **Close**. Without a tail the EVM creates one, but with Retrigger and Close off: long notes
+  break off when the chord changes. `coda.py` writes it, and documents the structure field by field.
 
-## Misure su stili Ketron solo MIDI
+## Measured on Ketron MIDI-only styles
 
-- L'85% degli Arranger maggiori sta su un accordo solo; Do-Mi-Sol sono l'89% delle note di accompagnamento.
-- La versione minore è scritta in circa un Arranger su quattro; negli altri casi c'è solo la maggiore.
-- Su 103 stili in 4/4, in A prevale lo stick in 31 e il rullante in 36; il ride prevale in 3 A e in 48 D.
+- 85% of major Arrangers stay on a single chord; C-E-G make up 89% of the accompaniment notes.
+- About one Arranger in four has a written minor version; the others only have the major one.
+- Across 103 styles in 4/4, A is led by the side stick in 31 and by the snare in 36; the ride leads in 3 As and in 48 Ds.
 
-## Limiti noti
+## Known limits
 
-- Le basi con battute irregolari possono andare fuori griglia.
-- Tempo e metro sono quelli iniziali della canzone.
+- MIDI files with irregular bars may slip off the grid.
+- Tempo and time signature are the ones at the start of the song.
 
-## File
+## Licence
 
-- `m2s.py`: il programma.
-- `real_chord.txt`: nomi delle famiglie Real Chord, per suggerire quelle vicine al tempo della canzone.
-- `m2s_prova.py`: la prima prova, con le scelte scritte a mano per una canzone.
+[GPL 3.0](LICENSE) or later: you may use, study, change and redistribute StyleM; if you distribute a modified version, it must stay
+free too. The styles you make are yours: the licence covers the program, not what it produces. The rights of whoever wrote the
+song and the original MIDI file still apply.
 
-Canzoni, testi e stili non fanno parte del repository. Progetto personale, non legato a Ketron.
+## Files
+
+- `m2s.py`: the program. `coda.py`: the Ketron parameters at the end of the file.
+- `testi.py` and `web/testi.js`: all the texts, one column per language.
+- `web.py` and `web/`: the interface. `web/vendor/` holds SpessaSynth (Apache 2.0) and the Barlow typeface (OFL).
+- `real_chord.txt`: names of the Real Chord families, to suggest those close to the song's tempo.
+- `m2s_prova.py`: the first experiment, with choices written by hand for one song.
+
+Names and comments in the code are in Italian. Songs, lyrics and styles are not part of the repository.
+A personal, independent project: Ketron, Event, EVM and Globe are
+Ketron's names, and Ketron has nothing to do with StyleM.
