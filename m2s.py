@@ -319,12 +319,17 @@ def tonalita(k, r, acc, seg, *tratti):
 
     Poche battute ingannano (Sol-Do-Sol-Do e' Sol o Do?): intro e finale si giudicano insieme a cio' che li circonda.
     """
+    tot = voti_tonalita(k, r, acc, seg, *tratti)
+    return max(tot, key=tot.get)
+
+
+def voti_tonalita(k, r, acc, seg, *tratti):
     tot = Counter()
     for da, a, peso in tratti:
         if a > da:
             for t, x in punti_tonalita(k, r, acc, seg, da, a).items():
                 tot[t] += peso * x
-    return max(tot, key=tot.get)
+    return tot
 
 
 # quanto un accordo parla a favore di una tonalita': grado (semitoni dalla tonica) e tipo
@@ -332,6 +337,9 @@ FUNZIONI = {
     0: {(0, "M"): 1, (7, "M"): .6, (5, "M"): .5, (9, "m"): .5, (2, "m"): .4, (4, "m"): .35, (11, "dim"): .3, (10, "M"): .1, (4, "M"): .1, (2, "M"): 0},
     1: {(0, "m"): 1, (7, "M"): .6, (7, "m"): .5, (5, "m"): .5, (8, "M"): .5, (3, "M"): .5, (10, "M"): .5, (2, "dim"): .3, (5, "M"): .2},
 }
+
+
+MARGINE = .3        # quanto deve vincere un'altra tonalita' per credere a un cambio di tono
 
 
 def punti_tonalita(k, r, acc, seg, da, a):
@@ -629,7 +637,7 @@ def crea(k, ind):
         # l'altro modo vale solo se il suo accordo di casa si sente davvero
         voto = lambda f: max(v[f, casa[1]], v[f, 1 - casa[1]] - (0 if f == casa[0] else .3) if (f, "Mm"[1 - casa[1]]) in qui else 0)
         f = max(range(12), key=voto)
-        return (f if voto(f) - voto(casa[0]) > .3 else casa[0]), casa[1]
+        return (f if voto(f) - voto(casa[0]) > MARGINE else casa[0]), casa[1]
 
     def originale(c, b, f):
         """La battuta com'e' nella canzone, con la tonica f portata a Do: gli accordi restano."""
@@ -752,8 +760,13 @@ def crea(k, ind):
     finale = tratto(ind["finale"]) if "finale" in ind else ([f0, ult] if ult >= f0 else [max(0, ult - 3), ult])
     ton = {}
     for sez, (x, y) in (("INT3", intro), ("END3", finale)):
-        accanto = (y + 1, min(k.nb, y + 17), .6) if sez == "INT3" else (max(0, x - 8), x, .8)
-        t, mi = scelta("intro" if sez == "INT3" else "finale") or tonalita(k, r, acc, seg, (x, y + 1, .6), accanto, (0, k.nb, .8 if sez == "INT3" else .15))
+        if sez == "INT3":
+            t, mi = scelta("intro") or tonalita(k, r, acc, seg, (x, y + 1, .6), (y + 1, min(k.nb, y + 17), .6), (0, k.nb, .8))
+            inizio = t, mi
+        else:                                  # la tonalita' dell'introduzione, salvo che la canzone finisca chiaramente in un'altra
+            v = voti_tonalita(k, r, acc, seg, (x, y + 1, .5), (max(0, x - 8), x, .5))
+            m = max(v, key=v.get)
+            t, mi = scelta("finale") or (m if v[m] - v[inizio] > MARGINE else inizio)
         sh = (6 - t) % 12 - 6
         ton[sez] = testi.nome_accordo(t, "m" if mi else "M")
         P = defaultdict(list)
