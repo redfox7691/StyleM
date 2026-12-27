@@ -80,7 +80,8 @@ channels from 1). Keys and values are Italian words, the same in every language;
 
 ## How it thinks
 
-1. **Roles.** The melody is the track whose note starts match the syllables of the lyrics. Effects, solos (many pitch
+1. **Roles.** The melody is the track whose note starts match the syllables of the lyrics; without lyrics, the track
+   named as the vocal or the one that moves most like a voice. Effects, solos (many pitch
    bends), backing vocals that follow the melody and tracks that rarely play are left out.
 2. **Chords.** One per half bar: major, minor, diminished or sus, with a strong weight on the bass (Viterbi).
 3. **Form.** Fills and stops come from the drums; from there, the grid of 4-bar phrases.
@@ -109,6 +110,7 @@ Worked out from existing styles and from Ketron's guide
 
 ## Known limits
 
+- Without lyrics in the MIDI file the melody is a guess: if the vocal line ends up in the style, set its track to "melody".
 - MIDI files with irregular bars may slip off the grid.
 - Tempo and time signature are the ones at the start of the song.
 

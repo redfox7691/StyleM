@@ -33,6 +33,9 @@ def vl(b, i):
             return v, i
 
 
+VOCE = re.compile(r"melod|voice|voce|vocal|\bcant[oae]|\blead voc|\bsing|solista|\bvox\b", re.I)
+
+
 class Errore(Exception):
     """Qualcosa che chi usa il programma puo' capire e correggere: chiave di testi.py e valori."""
 
@@ -151,6 +154,25 @@ class Canzone:
 
 
 # ---------------------------------------------------------------- ruoli
+def senza_testo(k, resto, basso, mono, media):
+    """Melodia quando il MIDI non ha il testo: il nome della traccia, altrimenti chi si muove come una voce."""
+    altre = [c for c in resto if c != basso and len(k.note[c]) > 30 and k.prog.get(c, 0) < 112]
+    voci = [c for c in altre if VOCE.search(k.nomi[c])]
+    if voci:
+        return max(voci, key=lambda c: len(k.note[c])), ("p_nome",)
+    punti = {}
+    for c in altre:
+        w = k.note[c]
+        presente = len({s // k.bar for s, *_ in w}) / k.nb
+        if mono[c] < .85 or presente < .35 or not 55 <= media[c] <= 86:
+            continue
+        salti = [abs(b[2] - a[2]) for a, b in zip(w, w[1:])]
+        gradi = sum(1 for x in salti if 1 <= x <= 4) / max(1, len(salti))      # una voce va per gradi vicini
+        altezze = len({p for _, _, p, _ in w})
+        punti[c] = presente + gradi + min(altezze, 16) / 32 + .4 * (c == 4)      # canale 4: uso delle basi italiane
+    return (max(punti, key=punti.get), ("p_canta",)) if punti else (None, None)
+
+
 def ruoli(k, ind):
     r, perche = {}, {}
     mono = {}
@@ -179,8 +201,13 @@ def ruoli(k, ind):
         punti[c] += .1 * (c == 4)
     mel = max(punti, key=punti.get) if punti and max(punti.values()) >= .35 else None
     if mel:
-        r[mel] = "melodia"
         perche[mel] = ("p_testo", min(1, punti[mel]))
+    elif not sil:
+        mel, perche_mel = senza_testo(k, resto, basso, mono, media)
+        if mel:
+            perche[mel] = perche_mel
+    if mel:
+        r[mel] = "melodia"
         mm = {(s // 60 + e, p % 12) for s, _, p, _ in k.note[mel] for e in (-1, 0, 1)}
         mt = {x for x, _ in mm}
     groove = battute_groove(k)

@@ -80,7 +80,8 @@ possono scrivere nei due modi, `Lam` o `Am`:
 
 ## Come ragiona
 
-1. **Ruoli.** La melodia è la traccia i cui attacchi coincidono con le sillabe del testo. Fuori effetti, assoli
+1. **Ruoli.** La melodia è la traccia i cui attacchi coincidono con le sillabe del testo; senza testo,
+   quella che ha il nome del canto o che si muove di più come una voce. Fuori effetti, assoli
    (molti pitch bend), cori che seguono la melodia e tracce rare.
 2. **Accordi.** Uno per mezza battuta: maggiore, minore, diminuito, sus, con peso forte al basso (Viterbi).
 3. **Forma.** Fill e stop dalla batteria; da lì la griglia delle frasi di 4 battute.
@@ -110,6 +111,7 @@ Ricavato da stili esistenti e dalla guida Ketron
 
 ## Limiti noti
 
+- Se il MIDI non ha il testo, la melodia si indovina: se il canto finisce nello stile, basta dare alla sua traccia il ruolo "melodia".
 - Le basi con battute irregolari possono andare fuori griglia.
 - Tempo e metro sono quelli iniziali della canzone.
 

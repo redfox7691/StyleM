@@ -28,6 +28,8 @@ TESTI = {
     "accordo_ignoto": ("accordo non capito: %s", "chord not understood: %s"),
     # perche' una traccia ha quel ruolo
     "p_testo": ("coincide col testo (%.2f)", "matches the lyrics (%.2f)"),
+    "p_nome": ("la traccia ha il nome del canto", "the track is named as the vocal"),
+    "p_canta": ("si muove come una voce", "moves like a vocal line"),
     "p_effetto": ("effetto o percussione", "effect or percussion"),
     "p_raddoppia": ("raddoppia la melodia", "doubles the melody"),
     "p_cori": ("segue il ritmo della melodia (cori)", "follows the melody's rhythm (backing vocals)"),
