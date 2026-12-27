@@ -42,7 +42,8 @@ const TESTI = {
   altra: ["Cambia canzone", "Change song", "Changer de morceau", "Anderer Song", "Cambiar de canción"],
   scarica: ["Scarica lo stile", "Download the style", "Télécharger le style", "Style herunterladen", "Descargar el estilo"],
   salva: ["Salva in stili", "Save to stili", "Enregistrer dans stili", "In stili speichern", "Guardar en stili"],
-  dati: ["{bpm} bpm, {metro}. Intro in {intro}, finale in {finale}.", "{bpm} bpm, {metro}. Intro in {intro}, ending in {finale}.", "{bpm} bpm, {metro}. Intro en {intro}, fin en {finale}.", "{bpm} bpm, {metro}. Intro in {intro}, Schluss in {finale}.", "{bpm} bpm, {metro}. Intro en {intro}, final en {finale}."],
+  dati: ["{bpm} bpm, {metro}. Intro 3 in {intro}, Ending 3 in {finale}", "{bpm} bpm, {metro}. Intro 3 in {intro}, Ending 3 in {finale}", "{bpm} bpm, {metro}. Intro 3 en {intro}, Ending 3 en {finale}", "{bpm} bpm, {metro}. Intro 3 in {intro}, Ending 3 in {finale}", "{bpm} bpm, {metro}. Intro 3 en {intro}, Ending 3 en {finale}"],
+  tono_cosa: ["Se Intro 3 o Ending 3 suonano in un'altra tonalità, scegli quella giusta", "If Intro 3 or Ending 3 play in another key, choose the right one", "Si l'Intro 3 ou l'Ending 3 jouent dans une autre tonalité, choisissez la bonne", "Wenn Intro 3 oder Ending 3 in einer anderen Tonart klingen, wählen Sie die richtige", "Si la Intro 3 o el Ending 3 suenan en otra tonalidad, elige la correcta"],
   // nastro
   da_dove: ["Da dove prendo {}", "Where {} comes from", "D'où vient {}", "Woher {} kommt", "De dónde sale {}"],
   aiuto_nastro: ["Tocca un pezzo di 4 battute per usarlo. Il triangolo lo fa sentire com'è nella canzone.", "Tap a 4-bar section to use it. The triangle plays it as it is in the song.", "Touchez un passage de 4 mesures pour l'utiliser. Le triangle le joue tel qu'il est dans le morceau.", "Tippen Sie auf einen 4-Takt-Abschnitt, um ihn zu verwenden. Das Dreieck spielt ihn so, wie er im Song klingt.", "Toca un fragmento de 4 compases para usarlo. El triángulo lo reproduce tal como está en la canción."],
@@ -132,7 +133,7 @@ export function t(chiave, valori = {}) {
 }
 export const note = () => NOTE[lingua];
 export const strumento = (programma) => GM[lingua][programma - 1];
-export const nomeAccordo = (f, tipo) => NOTE[lingua][f] + SIGLE[lingua][tipo];
+export const nomeAccordo = (f, tipo, in_ = lingua) => NOTE[in_][f] + SIGLE[in_][tipo];
 
 /** Righe di stato che cambiano nel tempo: si ricordano, cosi' cambiando lingua si riscrivono. */
 const scritte = new Map();

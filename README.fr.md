@@ -50,6 +50,7 @@ python3 m2s.py --help                # toutes les options, en français
 
 ## Limites connues
 
+- La tonalité de l'Intro 3 et de l'Ending 3 est estimée : si elles jouent dans une autre tonalité, choisissez la bonne dans les menus sous le titre.
 - Si le MIDI n'a pas de paroles, la mélodie est devinée : si le chant se retrouve dans le style, donnez à sa piste le rôle « mélodie ».
 - Les fichiers MIDI aux mesures irrégulières peuvent sortir de la grille.
 - Le tempo et la mesure sont ceux du début du morceau.

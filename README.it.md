@@ -80,6 +80,7 @@ possono scrivere in ogni modo, `Lam`, `Am`, `H` o `Ré`:
 | `intro`, `finale` | `[1, 4]` |
 | `tracce` | `{"A": [3], "D": [3, 6, 11]}` |
 | `batteria` | `{"A": "stick"}` (`stick`, `leggera`, `piena`, `canzone`) |
+| `tonalita` | `{"intro": "Re", "finale": "Re"}`: tonalità di Intro 3 ed Ending 3, se la stima sbaglia |
 | `riff` | `{"D": true}`: Arranger che tengono il giro di accordi della canzone |
 | `battute`, `mezzo_fill` | `{"A": 8}`, `{"C": true}` |
 | `retrigger` | `{"11": true}` |
@@ -120,6 +121,7 @@ Ricavato da stili esistenti e dalla guida Ketron
 
 ## Limiti noti
 
+- La tonalità di Intro 3 ed Ending 3 è una stima: se suonano in un'altra tonalità, si sceglie quella giusta dai menu sotto il titolo.
 - Se il MIDI non ha il testo, la melodia si indovina: se il canto finisce nello stile, basta dare alla sua traccia il ruolo "melodia".
 - Le basi con battute irregolari possono andare fuori griglia.
 - Tempo e metro sono quelli iniziali della canzone.

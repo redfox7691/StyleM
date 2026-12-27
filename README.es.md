@@ -50,6 +50,7 @@ python3 m2s.py --help                # todas las opciones, en español
 
 ## Límites conocidos
 
+- La tonalidad de la Intro 3 y del Ending 3 es una estimación: si suenan en otra, elige la correcta en los menús bajo el título.
 - Si el MIDI no lleva letra, la melodía se adivina: si la voz acaba en el estilo, dale a su pista el papel «melodía».
 - Los archivos MIDI con compases irregulares pueden salirse de la cuadrícula.
 - El tempo y el compás son los del principio de la canción.

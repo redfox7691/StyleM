@@ -327,6 +327,13 @@ def tonalita(k, r, acc, seg, *tratti):
     return max(tot, key=tot.get)
 
 
+# quanto un accordo parla a favore di una tonalita': grado (semitoni dalla tonica) e tipo
+FUNZIONI = {
+    0: {(0, "M"): 1, (7, "M"): .6, (5, "M"): .5, (9, "m"): .5, (2, "m"): .4, (4, "m"): .35, (11, "dim"): .3, (10, "M"): .1, (4, "M"): .1, (2, "M"): 0},
+    1: {(0, "m"): 1, (7, "M"): .6, (7, "m"): .5, (5, "m"): .5, (8, "M"): .5, (3, "M"): .5, (10, "M"): .5, (2, "dim"): .3, (5, "M"): .2},
+}
+
+
 def punti_tonalita(k, r, acc, seg, da, a):
     h = Counter()
     for c, w in k.note.items():
@@ -343,7 +350,8 @@ def punti_tonalita(k, r, acc, seg, da, a):
     for f in range(12):
         for mi, scala in ((0, (0, 2, 4, 5, 7, 9, 11)), (1, (0, 2, 3, 5, 7, 8, 10))):
             x = sum(h[(f + i) % 12] for i in scala) / tot
-            ris[f, mi] = x + .5 * ac[f, "m" if mi else "M"] / na + .1 * ac[(f + 7) % 12, "M"] / na
+            casa = sum(n * FUNZIONI[mi].get(((q - f) % 12, "M" if t == "sus" else t), -.3) for (q, t), n in ac.items()) / na
+            ris[f, mi] = x + casa
     for q, w in ((da * mz, .08), (a * mz - 1, .12)):
         if 0 <= q < len(acc) and acc[q][1] in "Mm":
             ris[acc[q][0], int(acc[q][1] == "m")] += w
@@ -597,16 +605,27 @@ def crea(k, ind):
         return max(F, key=lambda g: sum(len(k.battuta(c, g["b"] + j)) for j in range(4)))["b"]
 
     riff = ind.get("riff", {})
-    casa = tonalita(k, r, acc, seg, (0, k.nb, 1))
+    def scelta(dove):
+        """Tonalita' scritta a mano nelle indicazioni."""
+        x = ind.get("tonalita", {}).get(dove)
+        t = testi.leggi_accordo(x) if x else None
+        if x and not t:
+            raise Errore("accordo_ignoto", x)
+        return t and (t[0], int(t[1] == "m"))
+
+    casa = scelta("intro") or tonalita(k, r, acc, seg, (0, k.nb, 1))
 
     def tono(b, n):
-        """Tonalita' di un tratto: quella della canzone, salvo un cambio di tono evidente (stesso modo, maggiore o minore)."""
+        """Tonalita' di un tratto: quella della canzone, salvo un cambio di tono evidente. Conta soprattutto l'inizio."""
         v = Counter()
-        for da, a, peso in ((b, b + n, .6), (b - 4, b + n + 4, .4)):
+        for da, a, peso in ((b, b + 4, .5), (b, b + n, .3), (b - 4, b + n + 4, .2)):
             for t, y in punti_tonalita(k, r, acc, seg, max(0, da), min(k.nb, a)).items():
                 v[t] += peso * y
-        f = max(range(12), key=lambda q: v[q, casa[1]])
-        return (f if v[f, casa[1]] - v[casa] > .25 else casa[0]), casa[1]
+        qui = set(acc[b * (k.bar // seg):(b + n) * (k.bar // seg)])
+        # l'altro modo vale solo se il suo accordo di casa si sente davvero
+        voto = lambda f: max(v[f, casa[1]], v[f, 1 - casa[1]] - (0 if f == casa[0] else .3) if (f, "Mm"[1 - casa[1]]) in qui else 0)
+        f = max(range(12), key=voto)
+        return (f if voto(f) - voto(casa[0]) > .3 else casa[0]), casa[1]
 
     def originale(c, b, f):
         """La battuta com'e' nella canzone, con la tonica f portata a Do: gli accordi restano."""
@@ -725,8 +744,8 @@ def crea(k, ind):
     finale = ind.get("finale") or ([f0, ult] if ult >= f0 else [max(0, ult - 3), ult])
     ton = {}
     for sez, (x, y) in (("INT3", intro), ("END3", finale)):
-        accanto = (y + 1, min(k.nb, y + 17), .5) if sez == "INT3" else (max(0, x - 16), x, .7)
-        t, mi = tonalita(k, r, acc, seg, (x, y + 1, .6), accanto, (0, k.nb, 1 if sez == "INT3" else .4))
+        accanto = (y + 1, min(k.nb, y + 17), .6) if sez == "INT3" else (max(0, x - 8), x, .8)
+        t, mi = scelta("intro" if sez == "INT3" else "finale") or tonalita(k, r, acc, seg, (x, y + 1, .6), accanto, (0, k.nb, .8 if sez == "INT3" else .15))
         sh = (6 - t) % 12 - 6
         ton[sez] = testi.nome_accordo(t, "m" if mi else "M")
         P = defaultdict(list)

@@ -51,6 +51,7 @@ python3 m2s.py --help                # alle Optionen, auf Deutsch
 
 ## Bekannte Grenzen
 
+- Die Tonart von Intro 3 und Ending 3 wird geschätzt: Klingen sie in einer anderen Tonart, wählen Sie die richtige in den Menüs unter dem Titel.
 - Enthält die MIDI-Datei keinen Liedtext, wird die Melodie geraten: Landet der Gesang im Style, geben Sie seiner Spur die Rolle „Melodie“.
 - MIDI-Dateien mit unregelmäßigen Takten können aus dem Raster laufen.
 - Tempo und Taktart gelten so, wie sie am Anfang des Songs stehen.

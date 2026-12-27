@@ -210,7 +210,11 @@ const PRIMA = { basso: 0, batteria: 1 };
 let ruoliDisegnati = "";
 function disegna() {
   const s = esito.scheda, a = s.arranger[scelto], mio = ind.arranger?.[scelto] != null;
-  $("#dati").textContent = T("dati", { bpm: Math.round(s.bpm), metro: s.metro, intro: s.intro.tonalita, finale: s.finale.tonalita });
+  // la tonalita' di Intro 3 ed Ending 3 e' una stima: se non torna, si corregge qui
+  const tono = (dove, nome) => el("select", { "aria-label": nome, title: T("tono_cosa"), onchange: (e) => scegli((x) => ((x.tonalita ??= {})[dove] = e.target.value)) },
+    ...["M", "m"].flatMap((t) => note().map((_, f) => el("option", { value: nomeAccordo(f, t, "en"), selected: nomeAccordo(f, t) === s[dove].tonalita }, nomeAccordo(f, t)))));
+  $("#dati").replaceChildren(...T("dati", { bpm: Math.round(s.bpm), metro: s.metro, intro: "\u0001", finale: "\u0002" }).split(/([\u0001\u0002])/)
+    .map((x) => (x === "\u0001" ? tono("intro", "Intro 3") : x === "\u0002" ? tono("finale", "Ending 3") : x)));
   for (const t of ["#chi", "#chi2"]) { $(t).textContent = scelto; $(t).className = "targa " + scelto; }
 
   // nastro

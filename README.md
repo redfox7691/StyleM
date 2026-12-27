@@ -80,6 +80,7 @@ channels from 1). Keys and values are Italian words, the same in every language;
 | `tracce` | tracks in each Arranger | `{"A": [3], "D": [3, 6, 11]}` |
 | `batteria` | drums | `{"A": "stick"}` (`stick` side stick, `leggera` light, `piena` full, `canzone` from the song) |
 | `battute` | length in bars | `{"A": 8}` |
+| `tonalita` | key of Intro 3 and Ending 3, if the guess is wrong | `{"intro": "D"}` (`finale` ending) |
 | `riff` | Arrangers that keep the song's chord sequence | `{"D": true}` |
 | `mezzo_fill` | small break at bar four | `{"C": true}` |
 | `retrigger` | held notes restart on the new chord | `{"11": true}` |
@@ -120,6 +121,7 @@ Worked out from existing styles and from Ketron's guide
 ## Known limits
 
 - Without lyrics in the MIDI file the melody is a guess: if the vocal line ends up in the style, set its track to "melody".
+- The key of Intro 3 and Ending 3 is a guess: if they play in another key, choose the right one from the menus under the title.
 - MIDI files with irregular bars may slip off the grid.
 - Tempo and time signature are the ones at the start of the song.
 
