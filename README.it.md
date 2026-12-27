@@ -4,6 +4,8 @@
 
 **Trasforma un file MIDI in un file KST pronto da usare negli arranger Ketron della serie Event.** Style + MIDI = StyleM.
 
+**[Provalo subito](https://redfox7691.github.io/StyleM/)** nel browser: niente da installare, e i tuoi MIDI restano sul tuo computer.
+
 Dai una canzone, ricevi uno stile completo: Arranger A-D, Fill, Break, tre Intro e tre Ending. Poi lo aggiusti con pochi clic,
 ascoltando subito il risultato, e lo finisci sullo strumento con suoni, mix e Real Chord.
 
@@ -11,12 +13,14 @@ L'idea: uno stile vale per tante canzoni proprio perché ha dimenticato l'armoni
 ritmo, registro e disegno delle parti; le note si riducono ai gradi dell'accordo di Do. La canzone resta riconoscibile in
 Intro 3 ed End 3.
 
-**Strumenti.** Provato su un EVM. Event, Event X e Globe sono della stessa famiglia e dovrebbero andare allo stesso modo,
-ma nessuno li ha ancora provati: se ne hai uno, [racconta com'è andata](https://github.com/redfox7691/stylem/issues).
+**Strumenti.** Provato su un EVM, con diverse canzoni. Event, Event X e Globe sono della stessa famiglia e dovrebbero andare allo stesso modo,
+ma nessuno li ha ancora provati: se ne hai uno, [racconta com'è andata](https://github.com/redfox7691/StyleM/issues).
 
-Il progetto è giovane: critiche, idee e canzoni che vengono male sono benvenute.
+I volumi spesso vanno ritoccati sullo strumento. Il progetto è giovane: critiche, idee e canzoni che vengono male sono benvenute.
 
 ## Con l'interfaccia
+
+La [pagina online](https://redfox7691.github.io/StyleM/) è il programma completo. Per usarlo sul proprio computer, con Python 3.9 o successivo:
 
 ```
 python3 web.py                       # apre http://127.0.0.1:8765/web/ nel browser
@@ -119,7 +123,8 @@ Restano i diritti di chi ha scritto la canzone e il file MIDI di partenza.
 
 - `m2s.py`: il programma. `coda.py`: i parametri Ketron in fondo al file.
 - `testi.py` e `web/testi.js`: tutti i testi, una colonna per lingua.
-- `web.py` e `web/`: l'interfaccia. In `web/vendor/` ci sono SpessaSynth (Apache 2.0) e il carattere Barlow (OFL).
+- `web.py` e `web/`: l'interfaccia. In `web/vendor/` ci sono SpessaSynth (Apache 2.0), il carattere Barlow (OFL) e il
+  SoundFont GeneralUser GS di S. Christian Collins ([la sua licenza](web/vendor/LICENSE-generaluser.txt)).
 - `real_chord.txt`: nomi delle famiglie Real Chord, per suggerire quelle vicine al tempo della canzone.
 - `m2s_prova.py`: la prima prova, con le scelte scritte a mano per una canzone.
 

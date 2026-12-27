@@ -85,7 +85,7 @@ Serves this folder's files, lists basi_midi/ and saves to stili/. Only reachable
     "c_non_trovo": ("non trovo %s", "cannot find %s"),
     "c_occupata": ("porta occupata: provane un'altra con --porta", "port in use: try another one with --port"),
     "c_attivo": ("StyleM su %s   suoni: %s   Ctrl+C per chiudere", "StyleM at %s   sounds: %s   Ctrl+C to quit"),
-    "c_niente_suoni": ("nessuno (si scelgono nella pagina)", "none (choose them in the page)"),
+    "c_niente_suoni": ("GeneralUser GS (incluso)", "GeneralUser GS (included)"),
 }
 
 

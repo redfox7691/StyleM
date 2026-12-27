@@ -13,6 +13,7 @@ web/vendor/pyodide/
 suoni/
 *.sf2
 *.sf3
+!web/vendor/GeneralUserGS.sf3
 
 __pycache__/
 *.pyc

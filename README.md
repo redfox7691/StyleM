@@ -4,6 +4,8 @@
 
 **Turns a MIDI file into a KST file ready to use on Ketron Event series arrangers.** Style + MIDI = StyleM.
 
+**[Try it now](https://redfox7691.github.io/StyleM/)** in your browser: nothing to install, and your MIDI files stay on your computer.
+
 Give it a song and get a complete style: Arrangers A-D, Fills, Breaks, three Intros and three Endings. Then adjust it with a few
 clicks, hearing the result straight away, and finish it on the instrument with sounds, mix and Real Chord.
 
@@ -11,12 +13,14 @@ The idea: a style works for many songs precisely because it has forgotten the ha
 rhythm, register and the shape of the parts from the MIDI file, and reduces the notes to the degrees of a C chord. The song
 itself stays recognisable in Intro 3 and End 3.
 
-**Instruments.** Tried on an EVM. Event, Event X and Globe belong to the same family and should work the same way, but nobody
-has tried them yet: if you have one, [tell us how it went](https://github.com/redfox7691/stylem/issues).
+**Instruments.** Tried on an EVM, with several songs. Event, Event X and Globe belong to the same family and should work the same way, but nobody
+has tried them yet: if you have one, [tell us how it went](https://github.com/redfox7691/StyleM/issues).
 
-The project is young: criticism, ideas and songs that come out badly are all welcome.
+Volumes often need a touch-up on the instrument. The project is young: criticism, ideas and songs that come out badly are all welcome.
 
 ## With the interface
+
+The [online page](https://redfox7691.github.io/StyleM/) is the whole program. To run it on your own computer, with Python 3.9 or later:
 
 ```
 python3 web.py                       # opens http://127.0.0.1:8765/web/ in the browser
@@ -118,7 +122,8 @@ song and the original MIDI file still apply.
 
 - `m2s.py`: the program. `coda.py`: the Ketron parameters at the end of the file.
 - `testi.py` and `web/testi.js`: all the texts, one column per language.
-- `web.py` and `web/`: the interface. `web/vendor/` holds SpessaSynth (Apache 2.0) and the Barlow typeface (OFL).
+- `web.py` and `web/`: the interface. `web/vendor/` holds SpessaSynth (Apache 2.0), the Barlow typeface (OFL) and
+  the GeneralUser GS SoundFont by S. Christian Collins ([its licence](web/vendor/LICENSE-generaluser.txt)).
 - `real_chord.txt`: names of the Real Chord families, to suggest those close to the song's tempo.
 - `m2s_prova.py`: the first experiment, with choices written by hand for one song.
 

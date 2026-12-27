@@ -103,6 +103,7 @@ async function accendi() {
     sint.connect(volume);
   }
   if (!suoniPronti) {
+    scrivi("#suono", "carico_suoni");
     const b = await prendiSuoni();
     if (!b) { scrivi("#suono", "serve_sf"); avviso(T("serve_sf"), true); return false; }
     await montaSuoni(b);
@@ -127,7 +128,8 @@ async function prendiSuoni() {
     if (x) return x;
   } catch { /* niente memoria: si prova il server di casa */ }
   if (casa?.suoni) { const r = await fetch("/casa/suoni"); if (r.ok) return { dati: await r.arrayBuffer(), nome: casa.suoni }; }
-  return null;
+  const r = await fetch(new URL("vendor/GeneralUserGS.sf3", import.meta.url)).catch(() => null);
+  return r?.ok ? { dati: await r.arrayBuffer(), nome: "GeneralUser GS" } : null;
 }
 $("#scegli-sf").onchange = async (e) => {
   const f = e.target.files[0];
