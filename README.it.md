@@ -19,8 +19,8 @@ madrelingua: se qualcosa suona strano nella tua lingua, [diccelo](https://github
 
 **Versione.** È scritta in fondo alla pagina (oppure `python3 m2s.py --version`): indicala quando segnali qualcosa.
 
-**Strumenti.** Provato su un EVM, con diverse canzoni. Event, Event X e Globe sono della stessa famiglia e dovrebbero andare allo stesso modo,
-ma nessuno li ha ancora provati: se ne hai uno, [racconta com'è andata](https://github.com/redfox7691/StyleM/issues).
+**Strumenti.** Provato su un EVM e su una Event 61, con diverse canzoni. Event X e Globe sono della stessa famiglia e dovrebbero
+andare allo stesso modo, ma nessuno li ha ancora provati: se ne hai uno, [racconta com'è andata](https://github.com/redfox7691/StyleM/issues).
 
 I volumi spesso vanno ritoccati sullo strumento. Il progetto è giovane: critiche, idee e canzoni che vengono male sono benvenute.
 

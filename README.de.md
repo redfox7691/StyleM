@@ -20,8 +20,8 @@ In den Akkordnamen bleibt H ein H, das deutsche B steht als Bb: So gibt es keine
 
 **Version.** Sie steht unten auf der Seite (oder `python3 m2s.py --version`): Bitte geben Sie sie an, wenn Sie etwas melden.
 
-**Instrumente.** Auf einem EVM mit mehreren Songs ausprobiert. Event, Event X und Globe gehören zur selben Familie und sollten
-genauso funktionieren, aber das hat noch niemand getestet: Wenn Sie eines davon haben, [berichten Sie uns](https://github.com/redfox7691/StyleM/issues).
+**Instrumente.** Auf einem EVM und auf einem Event 61 mit mehreren Songs ausprobiert. Event X und Globe gehören zur selben Familie und
+sollten genauso funktionieren, aber das hat noch niemand getestet: Wenn Sie eines davon haben, [berichten Sie uns](https://github.com/redfox7691/StyleM/issues).
 
 Die Lautstärken brauchen am Instrument oft etwas Nacharbeit. Das Projekt ist jung: Kritik, Ideen und misslungene Songs sind willkommen.
 

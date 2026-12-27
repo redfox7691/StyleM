@@ -19,8 +19,8 @@ checked by native speakers yet: if something sounds odd in your language, [tell 
 
 **Version.** It is written at the bottom of the page (or `python3 m2s.py --version`): please mention it when you report something.
 
-**Instruments.** Tried on an EVM, with several songs. Event, Event X and Globe belong to the same family and should work the same way, but nobody
-has tried them yet: if you have one, [tell us how it went](https://github.com/redfox7691/StyleM/issues).
+**Instruments.** Tried on an EVM and on an Event 61, with several songs. Event X and Globe belong to the same family and should work
+the same way, but nobody has tried them yet: if you have one, [tell us how it went](https://github.com/redfox7691/StyleM/issues).
 
 Volumes often need a touch-up on the instrument. The project is young: criticism, ideas and songs that come out badly are all welcome.
 

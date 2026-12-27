@@ -19,7 +19,7 @@ relues par des natifs : si une formulation vous paraît étrange, [dites-le-nous
 
 **Version.** Elle est indiquée en bas de la page (ou `python3 m2s.py --version`) : précisez-la quand vous signalez un problème.
 
-**Instruments.** Essayé sur un EVM, avec plusieurs morceaux. Event, Event X et Globe sont de la même famille et devraient
+**Instruments.** Essayé sur un EVM et sur un Event 61, avec plusieurs morceaux. Event X et Globe sont de la même famille et devraient
 fonctionner de la même façon, mais personne ne les a encore essayés : si vous en avez un, [racontez-nous](https://github.com/redfox7691/StyleM/issues).
 
 Les volumes demandent souvent une retouche sur l'instrument. Le projet est jeune : critiques, idées et morceaux ratés sont les bienvenus.
