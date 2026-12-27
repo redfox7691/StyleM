@@ -13,6 +13,13 @@ Die Idee: Ein Style passt zu vielen Songs, gerade weil er die Harmonie seines Ur
 Lage und Verlauf der Stimmen und führt die Noten auf die Stufen eines C-Akkords zurück. Der Song bleibt in Intro 3 und End 3
 erkennbar.
 
+**Sprachen.** Programm, Meldungen und Akkordnamen gibt es auf **Deutsch, Italienisch, Englisch, Französisch und Spanisch**. Die Seite
+startet in der Sprache des Browsers; oben lässt sie sich wechseln, auch während ein Style spielt. Die Übersetzungen wurden noch nicht
+von Muttersprachlern geprüft: Wenn etwas seltsam klingt, [sagen Sie es uns](https://github.com/redfox7691/StyleM/issues).
+In den Akkordnamen bleibt H ein H, das deutsche B steht als Bb: So gibt es keine Verwechslung.
+
+**Version.** Sie steht unten auf der Seite (oder `python3 m2s.py --version`): Bitte geben Sie sie an, wenn Sie etwas melden.
+
 **Instrumente.** Auf einem EVM mit mehreren Songs ausprobiert. Event, Event X und Globe gehören zur selben Familie und sollten
 genauso funktionieren, aber das hat noch niemand getestet: Wenn Sie eines davon haben, [berichten Sie uns](https://github.com/redfox7691/StyleM/issues).
 
@@ -26,8 +33,6 @@ Die Lautstärken brauchen am Instrument oft etwas Nacharbeit. Das Projekt ist ju
    Fill, Länge, Retrigger und Close wählen Sie selbst; alles lässt sich rückgängig machen.
 4. „Style herunterladen“ und die Datei zu den User Styles des Instruments kopieren.
 
-Die Seite gibt es auf Deutsch, Italienisch, Englisch, Französisch und Spanisch: Die Sprache wählen Sie oben.
-In den Akkordnamen bleibt H ein H, das deutsche B steht als Bb: So gibt es keine Verwechslung.
 Tasten: 1-4 für die Arranger, F für Fill, B für Break, Leertaste für Start und Stopp.
 
 Die Wiedergabe hilft bei der Auswahl: Die Akkorde berechnet die Seite, am Instrument können sie anders klingen.

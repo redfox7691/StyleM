@@ -13,6 +13,12 @@ L'idée : un style convient à beaucoup de morceaux justement parce qu'il a oubl
 le rythme, le registre et le dessin des parties, et ramène les notes aux degrés d'un accord de Do. Le morceau reste
 reconnaissable dans l'Intro 3 et l'End 3.
 
+**Langues.** Le programme, ses messages et les noms des accords existent en **français, italien, anglais, allemand et espagnol**. La page
+démarre dans la langue du navigateur et on en change en haut, même pendant qu'un style joue. Les traductions n'ont pas encore été
+relues par des natifs : si une formulation vous paraît étrange, [dites-le-nous](https://github.com/redfox7691/StyleM/issues).
+
+**Version.** Elle est indiquée en bas de la page (ou `python3 m2s.py --version`) : précisez-la quand vous signalez un problème.
+
 **Instruments.** Essayé sur un EVM, avec plusieurs morceaux. Event, Event X et Globe sont de la même famille et devraient
 fonctionner de la même façon, mais personne ne les a encore essayés : si vous en avez un, [racontez-nous](https://github.com/redfox7691/StyleM/issues).
 
@@ -26,7 +32,6 @@ Les volumes demandent souvent une retouche sur l'instrument. Le projet est jeune
    la batterie, le fill, la longueur, Retrigger et Close ; tout peut être annulé.
 4. « Télécharger le style », puis copiez le fichier parmi les User Styles de l'instrument.
 
-La page est en français, italien, anglais, allemand et espagnol : la langue se choisit en haut.
 Touches : 1-4 pour les Arrangers, F pour le fill, B pour le break, espace pour démarrer et arrêter.
 
 L'écoute sert à choisir : c'est la page qui calcule les accords, et l'instrument peut les jouer autrement.

@@ -346,7 +346,15 @@ function disegnaTasti() {
   $("#tipi").replaceChildren(...TIPI.map((t) => el("button", { role: "radio", "data-tipo": t, onclick: () => mettiAccordo({ f: sorgente.acc.f, t }) }, T(t))));
   for (const d of $$(".lingue")) d.replaceChildren(...Object.entries(LINGUE).map(([l, n]) => el("button", { lang: l, "aria-pressed": l === quale(), title: n, "aria-label": n, onclick: () => parla(l) }, d.closest("header") ? l.toUpperCase() : n)));
   document.title = canzone ? `${nomeFile}, StyleM` : T("titolo_pagina");
+  disegnaVersione();
 }
+/** La versione sta in testi.py: si legge anche se il motore non parte, e finisce gia' scritta nella segnalazione. */
+let versione = "";
+function disegnaVersione() {
+  $("#versione").textContent = `StyleM ${versione}`;
+  $("#segnala").href = "https://github.com/redfox7691/StyleM/issues/new?body=" + encodeURIComponent(`\n\n---\nStyleM ${versione}, ${quale()}\n${navigator.userAgent}`);
+}
+fetch(new URL("../testi.py", import.meta.url)).then((r) => r.text()).then((s) => { versione = s.match(/^VERSIONE = "([^"]+)"/m)?.[1] ?? ""; disegnaVersione(); }).catch(() => { });
 /** Cambia lingua senza fermare la musica: il motore ridice gli stessi risultati nella lingua nuova. */
 async function parla(l) {
   if (l === quale()) return;

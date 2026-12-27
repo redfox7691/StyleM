@@ -108,6 +108,7 @@ def main():
     a.add_argument("--suoni", "--sounds", help=t("c_suoni"))
     a.add_argument("--non-aprire", "--no-open", action="store_true", help=t("c_non_aprire"))
     a.add_argument("--lingua", "--lang", choices=testi.LINGUE, help=t("c_lingua"))
+    a.add_argument("--versione", "--version", action="version", version="StyleM " + testi.VERSIONE, help=t("c_versione"))
     x = a.parse_args()
     if x.suoni and not os.path.isfile(x.suoni):
         raise SystemExit(t("c_non_trovo", x.suoni))
@@ -122,7 +123,7 @@ def main():
         raise SystemExit(t("c_occupata"))
     Servizio.porta = porta
     casa = "http://127.0.0.1:%d/web/" % porta
-    print(t("c_attivo", casa, Servizio.suoni or t("c_niente_suoni")), flush=True)
+    print(t("c_attivo", testi.VERSIONE, casa, Servizio.suoni or t("c_niente_suoni")), flush=True)
     if not x.non_aprire:
         webbrowser.open(casa)
     try:

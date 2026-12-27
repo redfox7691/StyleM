@@ -13,6 +13,12 @@ The idea: a style works for many songs precisely because it has forgotten the ha
 rhythm, register and the shape of the parts from the MIDI file, and reduces the notes to the degrees of a C chord. The song
 itself stays recognisable in Intro 3 and End 3.
 
+**Languages.** The program, its messages and the chord names are available in **English, Italian, French, German and Spanish**. The page
+starts in your browser's language and you can change it at the top, even while a style is playing. The translations have not been
+checked by native speakers yet: if something sounds odd in your language, [tell us](https://github.com/redfox7691/StyleM/issues).
+
+**Version.** It is written at the bottom of the page (or `python3 m2s.py --version`): please mention it when you report something.
+
 **Instruments.** Tried on an EVM, with several songs. Event, Event X and Globe belong to the same family and should work the same way, but nobody
 has tried them yet: if you have one, [tell us how it went](https://github.com/redfox7691/StyleM/issues).
 
@@ -30,7 +36,6 @@ python3 web.py --sounds my.sf2       # with a SoundFont of your choice for liste
 The song is a strip of 4-bar sections: tap one to give it to A, B, C or D, and the style is worked out again while it plays.
 You choose tracks, drums, fill, length, Retrigger and Close; every choice can be undone.
 Chords come from the buttons, from the song or from a MIDI keyboard; you listen on the computer or through a MIDI port.
-The page is in English, Italian, French, German and Spanish: choose at the top; it starts in your browser's language.
 Keys: 1-4 for the Arrangers, F fill, B break, space to start and stop.
 
 StyleM runs **inside the browser** (Pyodide): no song is uploaded anywhere. `web.py` only serves the files in this folder,

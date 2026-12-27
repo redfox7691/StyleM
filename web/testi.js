@@ -34,6 +34,7 @@ const TESTI = {
   leggo: ["Leggo {nome}…", "Reading {nome}…", "Lecture de {nome}…", "{nome} wird gelesen…", "Leyendo {nome}…"],
   non_uso: ["Non riesco a usare {nome}: {perche}.", "Cannot use {nome}: {perche}.", "Impossible d'utiliser {nome} : {perche}.", "{nome} kann nicht verwendet werden: {perche}.", "No se puede usar {nome}: {perche}."],
   lingua: ["Lingua", "Language", "Langue", "Sprache", "Idioma"],
+  segnala: ["Segnala un problema", "Report a problem", "Signaler un problème", "Problem melden", "Informar de un problema"],
   // testata
   annulla: ["Annulla", "Undo", "Annuler", "Rückgängig", "Deshacer"],
   rifai: ["Rifai", "Redo", "Rétablir", "Wiederholen", "Rehacer"],

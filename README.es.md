@@ -13,6 +13,12 @@ La idea: un estilo sirve para muchas canciones precisamente porque ha olvidado l
 el ritmo, el registro y el dibujo de las partes, y reduce las notas a los grados de un acorde de Do. La canción sigue siendo
 reconocible en la Intro 3 y el End 3.
 
+**Idiomas.** El programa, los mensajes y los nombres de los acordes están en **español, italiano, inglés, francés y alemán**. La página
+empieza en el idioma del navegador y se cambia arriba, incluso mientras suena un estilo. Las traducciones todavía no las ha revisado
+ningún nativo: si algo te suena raro, [dínoslo](https://github.com/redfox7691/StyleM/issues).
+
+**Versión.** Está escrita al final de la página (o `python3 m2s.py --version`): indícala cuando informes de algo.
+
 **Instrumentos.** Probado en un EVM, con varias canciones. Event, Event X y Globe son de la misma familia y deberían funcionar
 igual, pero nadie los ha probado todavía: si tienes uno, [cuéntanos qué tal](https://github.com/redfox7691/StyleM/issues).
 
@@ -26,7 +32,6 @@ Los volúmenes suelen necesitar un retoque en el instrumento. El proyecto es jov
    Retrigger y Close; todo se puede deshacer.
 4. «Descargar el estilo» y copia el archivo entre los User Styles del instrumento.
 
-La página está en español, italiano, inglés, francés y alemán: el idioma se elige arriba.
 Teclas: 1-4 para los Arrangers, F para el fill, B para el break, espacio para empezar y parar.
 
 La escucha sirve para elegir: los acordes los calcula la página y en el instrumento pueden sonar distintos.

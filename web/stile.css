@@ -49,6 +49,11 @@ button:disabled { opacity: .45; cursor: default; }
 .insegna { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 7vh; }
 .insegna b { font-weight: 600; font-size: 26px; }
 
+footer { display: flex; flex-wrap: wrap; gap: 4px 22px; max-width: 720px; margin: 0 auto; padding: 0 24px 28px; font-size: 15px; }
+footer a { color: inherit; opacity: .8; padding: 6px 0; }
+footer a:hover { opacity: 1; }
+#lavoro:not([hidden]) ~ footer { max-width: 1500px; }
+
 /* lavoro */
 #lavoro { max-width: 1500px; margin: 0 auto; padding: 20px 24px 60px; display: grid; gap: 22px; }
 header { display: flex; flex-wrap: wrap; gap: 14px 30px; justify-content: space-between; align-items: end; }

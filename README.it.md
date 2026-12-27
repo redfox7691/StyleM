@@ -13,6 +13,12 @@ L'idea: uno stile vale per tante canzoni proprio perché ha dimenticato l'armoni
 ritmo, registro e disegno delle parti; le note si riducono ai gradi dell'accordo di Do. La canzone resta riconoscibile in
 Intro 3 ed End 3.
 
+**Lingue.** Il programma, i messaggi e i nomi degli accordi sono in **italiano, inglese, francese, tedesco e spagnolo**. La pagina parte
+nella lingua del browser e si cambia in alto, anche mentre uno stile suona. Le traduzioni non sono ancora state riviste da
+madrelingua: se qualcosa suona strano nella tua lingua, [diccelo](https://github.com/redfox7691/StyleM/issues).
+
+**Versione.** È scritta in fondo alla pagina (oppure `python3 m2s.py --version`): indicala quando segnali qualcosa.
+
 **Strumenti.** Provato su un EVM, con diverse canzoni. Event, Event X e Globe sono della stessa famiglia e dovrebbero andare allo stesso modo,
 ma nessuno li ha ancora provati: se ne hai uno, [racconta com'è andata](https://github.com/redfox7691/StyleM/issues).
 
@@ -30,7 +36,6 @@ python3 web.py --suoni mio.sf2       # con un SoundFont a scelta per l'ascolto
 La canzone è un nastro di pezzi da 4 battute: si tocca un pezzo per darlo ad A, B, C o D e lo stile si ricalcola
 mentre suona. Si scelgono tracce, batteria, fill, lunghezza, Retrigger e Close; ogni scelta si può annullare.
 Accordi dai pulsanti, dal giro della canzone o da una tastiera MIDI; ascolto sul computer o su una porta MIDI.
-La pagina è in italiano, inglese, francese, tedesco e spagnolo: si sceglie in alto, e all'inizio segue la lingua del browser.
 Tasti: 1-4 per gli Arranger, F fill, B break, spazio per avviare e fermare.
 
 StyleM gira **dentro il browser** (Pyodide): nessuna canzone viene caricata altrove. `web.py` serve solo i file della

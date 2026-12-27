@@ -6,6 +6,7 @@ I nomi dentro la scheda (ruoli, indicazioni) non si traducono: sono dati, uguali
 """
 import os
 
+VERSIONE = "0.9.0"      # unico posto: la leggono pagina, riga di comando, scheda e mappa
 LINGUE = ("it", "en", "fr", "de", "es")
 lingua = "it"
 
@@ -176,6 +177,7 @@ Compases contados desde 0, canales desde 1."""),
         "langue : it, en, fr, de ou es",
         "Sprache: it, en, fr, de oder es",
         "idioma: it, en, fr, de o es"),
+    "c_versione": ("mostra la versione", "show the version", "affiche la version", "Version anzeigen", "muestra la versión"),
     "c_scritto": ("scritto", "written",
         "écrit",
         "geschrieben:",
@@ -230,10 +232,10 @@ Sirve los archivos de esta carpeta, la lista de basi_midi/ y guarda en stili/. S
         "port occupé : essayez-en un autre avec --port",
         "Port belegt: Versuchen Sie einen anderen mit --port",
         "puerto ocupado: prueba otro con --port"),
-    "c_attivo": ("StyleM su %s   suoni: %s   Ctrl+C per chiudere", "StyleM at %s   sounds: %s   Ctrl+C to quit",
-        "StyleM sur %s   sons : %s   Ctrl+C pour quitter",
-        "StyleM auf %s   Klänge: %s   Strg+C zum Beenden",
-        "StyleM en %s   sonidos: %s   Ctrl+C para salir"),
+    "c_attivo": ("StyleM %s su %s   suoni: %s   Ctrl+C per chiudere", "StyleM %s at %s   sounds: %s   Ctrl+C to quit",
+        "StyleM %s sur %s   sons : %s   Ctrl+C pour quitter",
+        "StyleM %s auf %s   Klänge: %s   Strg+C zum Beenden",
+        "StyleM %s en %s   sonidos: %s   Ctrl+C para salir"),
     "c_niente_suoni": ("GeneralUser GS (incluso)", "GeneralUser GS (included)",
         "GeneralUser GS (inclus)",
         "GeneralUser GS (enthalten)",

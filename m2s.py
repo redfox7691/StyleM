@@ -700,6 +700,7 @@ def crea(k, ind):
                 P[M[c]] += sposta(w, (b - x) * k.bar)
         S[sez] = (y - x + 1, dict(P))
     scheda = dict(
+        versione=testi.VERSIONE,
         titolo=k.titolo, bpm=round(k.bpm, 1), metro="%d/%d" % k.metro,
         tracce={str(c): dict(ruolo=r[c], programma=k.prog.get(c, 0) + 1, ketron=M.get(c), nome=k.nomi[c].strip()[:24],
                              perche=testi.t(*perche[c]) if c in perche else "", a_mano=perche.get(c) == ("p_scelta",)) for c in sorted(r)},
@@ -733,7 +734,7 @@ def mappa(scheda, righe):
     for x, w in scheda["arranger"].items():
         prese[w["battute"][0]] += x
     acc = [(int(c), t["programma"]) for c, t in scheda["tracce"].items() if t["ruolo"] == "accompagnamento" and t["ketron"]]
-    out = ["%s  %.0f bpm  %s" % (scheda["titolo"], scheda["bpm"], scheda["metro"]),
+    out = ["%s  %.0f bpm  %s  (StyleM %s)" % (scheda["titolo"], scheda["bpm"], scheda["metro"], scheda["versione"]),
            testi.t("m_guida"),
            testi.t("m_tracce") + ", ".join("%d (GM %d)" % x for x in acc), "",
            "%-6s%-7s%-7s%-8s%-7s%-14s%-32s%s" % tuple(testi.t("m_colonne").split())]
@@ -908,6 +909,7 @@ def main():
     a.add_argument("--close", action=argparse.BooleanOptionalAction, help=t("c_close"))
     a.add_argument("--da-zero", "--from-scratch", action="store_true", help=t("c_da_zero"))
     a.add_argument("--lingua", "--lang", choices=testi.LINGUE, help=t("c_lingua"))
+    a.add_argument("--versione", "--version", action="version", version="StyleM " + testi.VERSIONE, help=t("c_versione"))
     x = a.parse_args()
     try:
         k = Canzone(x.midi, os.path.splitext(os.path.basename(x.midi))[0])
