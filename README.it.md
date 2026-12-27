@@ -14,7 +14,7 @@ ritmo, registro e disegno delle parti; le note si riducono ai gradi dell'accordo
 Intro 3 ed End 3.
 
 **Lingue.** Il programma, i messaggi e i nomi degli accordi sono in **italiano, inglese, francese, tedesco e spagnolo**. La pagina parte
-nella lingua del browser e si cambia in alto, anche mentre uno stile suona. Le traduzioni non sono ancora state riviste da
+nella lingua del browser e si cambia dal menu in alto, anche mentre uno stile suona. Le traduzioni non sono ancora state riviste da
 madrelingua: se qualcosa suona strano nella tua lingua, [diccelo](https://github.com/redfox7691/StyleM/issues).
 
 **Versione.** È scritta in fondo alla pagina (oppure `python3 m2s.py --version`): indicala quando segnali qualcosa.

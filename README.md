@@ -14,7 +14,7 @@ rhythm, register and the shape of the parts from the MIDI file, and reduces the 
 itself stays recognisable in Intro 3 and End 3.
 
 **Languages.** The program, its messages and the chord names are available in **English, Italian, French, German and Spanish**. The page
-starts in your browser's language and you can change it at the top, even while a style is playing. The translations have not been
+starts in your browser's language and you can change it from the menu at the top, even while a style is playing. The translations have not been
 checked by native speakers yet: if something sounds odd in your language, [tell us](https://github.com/redfox7691/StyleM/issues).
 
 **Version.** It is written at the bottom of the page (or `python3 m2s.py --version`): please mention it when you report something.

@@ -14,7 +14,7 @@ el ritmo, el registro y el dibujo de las partes, y reduce las notas a los grados
 reconocible en la Intro 3 y el End 3.
 
 **Idiomas.** El programa, los mensajes y los nombres de los acordes están en **español, italiano, inglés, francés y alemán**. La página
-empieza en el idioma del navegador y se cambia arriba, incluso mientras suena un estilo. Las traducciones todavía no las ha revisado
+empieza en el idioma del navegador y se cambia en el menú de arriba, incluso mientras suena un estilo. Las traducciones todavía no las ha revisado
 ningún nativo: si algo te suena raro, [dínoslo](https://github.com/redfox7691/StyleM/issues).
 
 **Versión.** Está escrita al final de la página (o `python3 m2s.py --version`): indícala cuando informes de algo.

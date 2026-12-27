@@ -14,7 +14,7 @@ le rythme, le registre et le dessin des parties, et ramène les notes aux degré
 reconnaissable dans l'Intro 3 et l'End 3.
 
 **Langues.** Le programme, ses messages et les noms des accords existent en **français, italien, anglais, allemand et espagnol**. La page
-démarre dans la langue du navigateur et on en change en haut, même pendant qu'un style joue. Les traductions n'ont pas encore été
+démarre dans la langue du navigateur et on en change avec le menu en haut, même pendant qu'un style joue. Les traductions n'ont pas encore été
 relues par des natifs : si une formulation vous paraît étrange, [dites-le-nous](https://github.com/redfox7691/StyleM/issues).
 
 **Version.** Elle est indiquée en bas de la page (ou `python3 m2s.py --version`) : précisez-la quand vous signalez un problème.

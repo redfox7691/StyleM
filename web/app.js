@@ -344,7 +344,7 @@ function mettiAccordo(a) { tipoAcc = a.t; sorgente.giro = $("#giro").checked = f
 function disegnaTasti() {
   $("#fondamentali").replaceChildren(...note().map((n, f) => el("button", { "data-f": f, onclick: () => mettiAccordo({ f, t: tipoAcc }) }, n)));
   $("#tipi").replaceChildren(...TIPI.map((t) => el("button", { role: "radio", "data-tipo": t, onclick: () => mettiAccordo({ f: sorgente.acc.f, t }) }, T(t))));
-  for (const d of $$(".lingue")) d.replaceChildren(...Object.entries(LINGUE).map(([l, n]) => el("button", { lang: l, "aria-pressed": l === quale(), title: n, "aria-label": n, onclick: () => parla(l) }, d.closest("header") ? l.toUpperCase() : n)));
+  for (const m of $$(".lingua select")) m.value = quale();
   document.title = canzone ? `${nomeFile}, StyleM` : T("titolo_pagina");
   disegnaVersione();
 }
@@ -362,6 +362,10 @@ async function parla(l) {
   disegnaTasti();
   segna();
   if (esito) await ricalcola(richiesta);
+}
+for (const m of $$(".lingua select")) {
+  m.append(...Object.entries(LINGUE).map(([l, n]) => el("option", { value: l, lang: l }, n)));
+  m.onchange = () => parla(m.value);
 }
 traduci(); scrivi("#stato-motore", "preparo"); disegnaTasti();
 addEventListener("keydown", (e) => {

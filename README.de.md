@@ -14,7 +14,7 @@ Lage und Verlauf der Stimmen und führt die Noten auf die Stufen eines C-Akkords
 erkennbar.
 
 **Sprachen.** Programm, Meldungen und Akkordnamen gibt es auf **Deutsch, Italienisch, Englisch, Französisch und Spanisch**. Die Seite
-startet in der Sprache des Browsers; oben lässt sie sich wechseln, auch während ein Style spielt. Die Übersetzungen wurden noch nicht
+startet in der Sprache des Browsers; im Menü oben lässt sie sich wechseln, auch während ein Style spielt. Die Übersetzungen wurden noch nicht
 von Muttersprachlern geprüft: Wenn etwas seltsam klingt, [sagen Sie es uns](https://github.com/redfox7691/StyleM/issues).
 In den Akkordnamen bleibt H ein H, das deutsche B steht als Bb: So gibt es keine Verwechslung.
 
