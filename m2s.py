@@ -395,6 +395,10 @@ def forma(k, r, ind):
         fill = ind["fill"]
     if "stop" in ind:
         stop = ind["stop"]
+    if not fill and G:                                     # nessun fill su cui orientarsi: si parte da dove entra il groove
+        fase = G[0] % 4
+    if "fase" in ind:
+        fase = int(ind["fase"]) % 4
     return G, fill, nov, fase, stop
 
 
@@ -556,7 +560,7 @@ def crea(k, ind):
     """Le 18 sezioni dello stile, la corrispondenza dei canali, la scheda e le righe della mappa."""
     r, perche = in_memoria(k, "ruoli", ["ruoli"], ind, lambda: ruoli(k, ind))
     acc, seg = in_memoria(k, "accordi", ["ruoli", "accordi"], ind, lambda: accordi(k, r, ind))
-    G, fill, nov, fase, stop = in_memoria(k, "forma", ["ruoli", "fill", "stop"], ind, lambda: forma(k, r, ind))
+    G, fill, nov, fase, stop = in_memoria(k, "forma", ["ruoli", "fill", "stop", "fase"], ind, lambda: forma(k, r, ind))
     bassi = [c for c, x in r.items() if x == "basso"]
     if not bassi:
         raise Errore("serve_basso")
@@ -574,7 +578,7 @@ def crea(k, ind):
     tutti = sorted((c for c, x in r.items() if x == "accompagnamento"), key=lambda c: -peso(c))
     accomp = sorted(sorted(tutti, key=lambda c: c not in volute)[:5], key=lambda c: -peso(c))
     M = {basso: 5, 10: 10, **canali_ketron(k, accomp)}
-    F = in_memoria(k, "finestre", ["ruoli", "accordi", "fill", "stop", "tracce"], ind,
+    F = in_memoria(k, "finestre", ["ruoli", "accordi", "fill", "stop", "tracce", "fase"], ind,
                    lambda: finestre(k, basso, accomp, acc, seg, gs, stop, fase))
     dove = {f["b"]: f for f in F}
     n = len(accomp)
@@ -731,7 +735,11 @@ def crea(k, ind):
         canta = []
     primo, ultimo = (canta[0], canta[-1]) if canta else (F[0]["b"], max(G))
     i0 = min(attive)
-    intro = ind.get("intro") or ([max(i0, primo - 8), primo - 1] if primo > i0 else [i0, i0 + 3])
+    if i0 + 1 in attive and all(s >= k.bar / 2 for c in [basso] + accomp for s, *_ in k.battuta(c, i0)):
+        i0 += 1                                            # solo un attacco in levare: la musica comincia alla battuta dopo
+    tratto = lambda x: [max(0, min(x)), min(k.nb - 1, max(x))]
+    # tutta l'introduzione, fino al canto; Ketron arriva a 25 battute
+    intro = tratto(ind["intro"]) if "intro" in ind else [max(i0, primo - 24), primo - 1] if primo > i0 else [i0, i0 + 3]
     chi = {b: {c for c in [basso] + accomp if k.battuta(c, b)} for b in range(-1, k.nb)}
     ult = max(b for b in range(k.nb) if basso in chi[b] or len(chi[b]) > 1 or chi[b] and chi[b] == chi[b - 1])
     f0 = ultimo + 1
@@ -741,7 +749,7 @@ def crea(k, ind):
             f0 = ult - 3
             while (f0 - fase) % 4:
                 f0 -= 1
-    finale = ind.get("finale") or ([f0, ult] if ult >= f0 else [max(0, ult - 3), ult])
+    finale = tratto(ind["finale"]) if "finale" in ind else ([f0, ult] if ult >= f0 else [max(0, ult - 3), ult])
     ton = {}
     for sez, (x, y) in (("INT3", intro), ("END3", finale)):
         accanto = (y + 1, min(k.nb, y + 17), .6) if sez == "INT3" else (max(0, x - 8), x, .8)

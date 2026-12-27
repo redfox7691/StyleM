@@ -79,6 +79,7 @@ possono scrivere in ogni modo, `Lam`, `Am`, `H` o `Ré`:
 | `arranger` | `{"A": 25}` |
 | `accordi` | `{"26": "Re", "26.5": "Lam"}` (`.5` = seconda metà della battuta) |
 | `ruoli` | `{"13": "escluso"}` (`basso`, `melodia`, `accompagnamento`, `escluso`) |
+| `fase` | `1`: da quale battuta partono i pezzi di 4 (0-3) |
 | `fill`, `stop` | `[20, 24, 28]` |
 | `fill_scelti` | `{"D": 60}` |
 | `intro`, `finale` | `[1, 4]` |

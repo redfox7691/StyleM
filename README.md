@@ -78,6 +78,7 @@ channels from 1). Keys and values are Italian words, the same in every language;
 | `arranger` | first bar of each Arranger | `{"A": 25}` |
 | `accordi` | chords | `{"26": "D", "26.5": "Am"}` (`.5` = second half of the bar) |
 | `ruoli` | track roles | `{"13": "escluso"}` (`basso` bass, `melodia` melody, `accompagnamento` accompaniment, `escluso` left out) |
+| `fase` | which bar the 4-bar sections start from (0-3) | `1` |
 | `fill`, `stop` | bars with a fill or a stop | `[20, 24, 28]` |
 | `fill_scelti` | fill for each Arranger | `{"D": 60}` |
 | `intro`, `finale` | first and last bar of intro and ending | `[1, 4]` |

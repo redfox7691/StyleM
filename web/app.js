@@ -26,7 +26,7 @@ motore.onerror = (e) => { for (const a of attese.values()) a[1](new Error(e.mess
 const chiedi = (lavoro, x = {}) => new Promise((si, no) => { attese.set(++conto, [si, no]); motore.postMessage({ id: conto, lavoro, ...x }); });
 
 // ---------------------------------------------------------------- stato
-let canzone = null, esito = null, ind = {}, scelto = "A", casa = null, nomeFile = "";
+let canzone = null, esito = null, ind = {}, scelto = "A", posa = null, casa = null, nomeFile = "";
 let storia = [], futuro = [], tipoAcc = "M";
 const copia = (x) => JSON.parse(JSON.stringify(x));
 const grande = (s) => s && s[0].toUpperCase() + s.slice(1);
@@ -206,6 +206,31 @@ const ruolo = (c) => esito?.scheda.tracce[c]?.ruolo;
 const nomeTraccia = (c) => (+c === 10 ? T("batteria") : strumento(esito.scheda.tracce[c].programma));
 const arrDi = (b, n) => ABCD.filter((a) => { const [x, y] = esito.scheda.arranger[a].battute; return x < b + n && y >= b; });
 
+/** Le sezioni che possono essere lunghe quanto si vuole: si scelgono con un tocco solo, dove finisce l'intro o dove comincia il finale. */
+const LUNGHI = { INT3: { nome: "Intro 3", sigla: "I3", dove: "intro", aiuto: "aiuto_int" }, END3: { nome: "Ending 3", sigla: "E3", dove: "finale", aiuto: "aiuto_end" } };
+function mira(x) {
+  if (LUNGHI[x]) { posa = x; return disegna(); }
+  posa = null;
+  $(`.pad[data-arr=${x}]`).click();
+  disegna();
+}
+function usa(w) {
+  const ultima = w.battuta + w.quante - 1;
+  if (posa === "INT3") return scegli((x) => { const da = esito.scheda.intro.battute[0]; x.intro = [da <= ultima ? da : w.battuta, ultima]; });
+  if (posa === "END3") return scegli((x) => { x.finale = [w.battuta, Math.max(ultima, esito.scheda.finale.battute[1])]; });
+  return scegli((x) => ((x.arranger ??= {})[scelto] = w.battuta));
+}
+/** Tutti i pezzi una battuta prima o dopo; quelli gia' scelti a mano si spostano insieme. */
+function sposta(d) {
+  scegli((x) => {
+    x.fase = (esito.scheda.fase_griglia + d + 4) % 4;
+    for (const a in x.arranger ?? {}) x.arranger[a] = Math.max(0, x.arranger[a] + d);
+  });
+}
+$("#indietro").onclick = () => sposta(-1);
+$("#avanti").onclick = () => sposta(1);
+$("#tutta").onclick = () => (sorgente.suona && sorgente.sez === "CANZONE" ? sorgente.ferma() : senti(0, true));
+
 const PRIMA = { basso: 0, batteria: 1 };
 let ruoliDisegnati = "";
 function disegna() {
@@ -215,15 +240,19 @@ function disegna() {
     ...["M", "m"].flatMap((t) => note().map((_, f) => el("option", { value: nomeAccordo(f, t, "en"), selected: nomeAccordo(f, t) === s[dove].tonalita }, nomeAccordo(f, t)))));
   $("#dati").replaceChildren(...T("dati", { bpm: Math.round(s.bpm), metro: s.metro, intro: "\u0001", finale: "\u0002" }).split(/([\u0001\u0002])/)
     .map((x) => (x === "\u0001" ? tono("intro", "Intro 3") : x === "\u0002" ? tono("finale", "Ending 3") : x)));
-  for (const t of ["#chi", "#chi2"]) { $(t).textContent = scelto; $(t).className = "targa " + scelto; }
+  const tratto = posa && s[LUNGHI[posa].dove].battute;                       // Intro 3 o Ending 3: [prima, ultima battuta]
+  for (const t of ["#chi", "#chi2"]) { $(t).textContent = posa ? LUNGHI[posa].nome : scelto; $(t).className = "targa " + (posa ? "lungo" : scelto); }
+  $("#bersagli").replaceChildren(...ABCD.map((x) => [x, x]).concat(Object.entries(LUNGHI).map(([x, l]) => [x, l.nome]))
+    .map(([x, n]) => el("button", { "aria-pressed": x === (posa || scelto), onclick: () => mira(x) }, n)));
+  $("#aiuto-nastro").textContent = T(posa ? LUNGHI[posa].aiuto : "aiuto_nastro");
 
   // nastro
-  const firma = quale() + Object.values(s.tracce).map((t) => t.ruolo).join();
+  const firma = quale() + s.fase_griglia + Object.values(s.tracce).map((t) => t.ruolo).join();
   if (!$("#pezzi").children.length || firma !== ruoliDisegnati) {
     $("#pezzi").replaceChildren(...esito.righe.map((w, i) => {
       const tela = el("canvas", { "aria-hidden": "true" });
       const p = el("div", { class: "pezzo", "data-b": w.battuta },
-        el("button", { class: "usa", onclick: () => scegli((x) => ((x.arranger ??= {})[scelto] = w.battuta)) },
+        el("button", { class: "usa", onclick: () => usa(w) },
           tela, el("span", { class: "capo" }, el("b", {}, w.ora), el("span", { class: "adatta" })),
           el("div", { class: "giro" }), el("div", { class: "parole" })),
         el("div", { class: "bandiere" }),
@@ -235,9 +264,9 @@ function disegna() {
     ruoliDisegnati = firma;
   }
   esito.righe.forEach((w, i) => {
-    const p = $("#pezzi").children[i], chi = arrDi(w.battuta, w.quante), qui = chi.includes(scelto);
-    p.className = "pezzo" + (w.adatta ? "" : " monco") + (chi.length ? " preso " + (qui ? scelto : chi[0]) : "");
-    p.querySelector(".bandiere").replaceChildren(...chi.map((x) => el("span", { class: x }, x)));
+    const p = $("#pezzi").children[i], chi = arrDi(w.battuta, w.quante), dentro = (z) => z[0] < w.battuta + w.quante && z[1] >= w.battuta, qui = posa ? dentro(tratto) : chi.includes(scelto);
+    p.className = "pezzo" + (w.adatta ? "" : " monco") + (posa ? (qui ? " preso lungo" : "") : chi.length ? " preso " + (qui ? scelto : chi[0]) : "");
+    p.querySelector(".bandiere").replaceChildren(...chi.map((x) => el("span", { class: x }, x)), ...Object.values(LUNGHI).filter((l) => dentro(s[l.dove].battute)).map((l) => el("span", { class: "lungo" }, l.sigla)));
     p.querySelector(".giro").textContent = w.accordi.join("  ");
     p.querySelector(".parole").textContent = w.stop ? `${w.testo} (stop)` : w.testo;
     const ad = p.querySelector(".adatta");
@@ -245,17 +274,28 @@ function disegna() {
     ad.replaceChildren(...[1, 2, 3, 4, 5].map((n) => el("i", { class: n <= w.adatta ? "si" : "" })));
     const usa = p.querySelector(".usa");
     usa.setAttribute("aria-pressed", qui);
-    usa.setAttribute("aria-label", T("usa_per", { a: scelto, ora: w.ora, n: w.adatta }));
+    usa.setAttribute("aria-label", T("usa_per", { a: posa ? LUNGHI[posa].nome : scelto, ora: w.ora, n: w.adatta }));
   });
 
-  // come suona l'Arranger scelto
+  // come suona la sezione scelta
   const barra = (voci, ora, fai) => el("div", { class: "barra" }, ...voci.map(([v, n]) => el("button", { "aria-pressed": v === ora, onclick: () => fai(v) }, n)));
   const voce = (n, ...x) => el("div", { class: "voce" }, el("span", {}, n), ...x);
   const metti = (dove, v) => scegli((x) => ((x[dove] ??= {})[scelto] = v));
   const fill = el("select", { "aria-label": "Fill", onchange: (e) => metti("fill_scelti", +e.target.value) },
     ...[...new Set([...s.fill_buoni, a.fill])].sort((p, q) => p - q).map((b) => el("option", { value: b, selected: b === a.fill }, T("quello_a", { ora: canzone.ore[b] }))));
   const [da, al] = a.battute, tutte = ["arranger", "riff", "battute", "batteria", "mezzo_fill", "fill_scelti", "tracce"];
-  $("#regola-corpo").replaceChildren(...[
+  if (posa) {
+    const { dove } = LUNGHI[posa], [x0, x1] = tratto, muovi = (i, d) => scegli((x) => { x[dove] = [...tratto]; x[dove][i] += d; });
+    const passo = (n, i, meno, piu) => voce(n, el("div", { class: "barra passo" },
+      el("button", { disabled: !meno, "aria-label": T("prima"), title: T("prima"), onclick: () => muovi(i, -1) }, "\u2039"), el("output", {}, String(tratto[i])),
+      el("button", { disabled: !piu, "aria-label": T("dopo"), title: T("dopo"), onclick: () => muovi(i, 1) }, "\u203a")));
+    $("#regola-corpo").replaceChildren(...[
+      el("p", {}, T("prende_da", { ora: canzone.ore[x0], da: x0, al: x1 }), el("span", { class: "mio" }, T(ind[dove] ? "scelto_tu" : "automatico"))),
+      passo(T("da_battuta"), 0, x0 > 0, x0 < x1), passo(T("a_battuta"), 1, x1 > x0, x1 < canzone.battute - 1),
+      el("p", {}, T("lunga", { n: x1 - x0 + 1 })),
+      voce(T("tonalita"), tono(dove, T("tonalita"))),
+      ind[dove] || ind.tonalita?.[dove] ? el("div", {}, el("button", { onclick: () => scegli((x) => { delete x[dove]; if (x.tonalita) delete x.tonalita[dove]; }) }, T("rimetti", { a: LUNGHI[posa].nome }))) : null].filter(Boolean));
+  } else $("#regola-corpo").replaceChildren(...[
     el("p", {}, T("prende_da", { ora: canzone.ore[da], da, al }), el("span", { class: "mio" }, T(mio ? "scelto_tu" : "automatico"))),
     voce(T("accordi"), barra([[false, T("dai_tasti")], [true, T("riff")]], a.riff, (v) => metti("riff", v))),
     a.riff ? el("p", {}, T("riff_cosa", { a: a.tonalita })) : null,
@@ -312,6 +352,7 @@ function segna() {
   }
   for (const p of $$(".pad[data-sez]")) { const k = p.dataset.sez; p.classList.toggle("ora", !!s && s.startsWith(k)); p.classList.toggle("attesa", !!at && at.startsWith(k)); }
   $("#play").textContent = T(s ? "ferma" : "suona");
+  $("#tutta").textContent = T(s && sorgente.sez === "CANZONE" ? "ferma_canzone" : "ascolta_canzone");
   const { f, t } = sorgente.acc;
   $("#accordo").textContent = nomeAccordo(f, t);
   for (const b of $$("#fondamentali button")) b.setAttribute("aria-pressed", +b.dataset.f === f);
@@ -334,14 +375,14 @@ setInterval(() => {
   }
 }, 90);
 
-async function senti(b) {
+async function senti(b, tutta = false) {
   try { if (!(await accendi())) return; } catch (e) { return avviso(T("no_audio", { perche: e.message }), true); }
-  if (sorgente.suona && sorgente.sez === "CANZONE") { const ora = sorgente.battuta(); if (ora >= b && ora < b + 4) return sorgente.ferma(); }
+  if (!tutta && sorgente.suona && sorgente.sez === "CANZONE") { const ora = sorgente.battuta(); if (ora >= b && ora < b + 4) return sorgente.ferma(); }
   sorgente.parti("CANZONE", b * canzone.barra);
 }
 
 // ---------------------------------------------------------------- comandi
-for (const p of $$(".pad[data-arr]")) p.onclick = () => { const a = p.dataset.arr; if (!sorgente.suona) { sorgente.arr = scelto = a; disegna(); } else sorgente.chiedi("ARR" + a); };
+for (const p of $$(".pad[data-arr]")) p.onclick = () => { const a = p.dataset.arr; if (posa) { posa = null; if (sorgente.suona) disegna(); } if (!sorgente.suona) { sorgente.arr = scelto = a; disegna(); } else sorgente.chiedi("ARR" + a); };
 for (const p of $$(".pad[data-sez]")) p.onclick = () => premi(p.dataset.sez);
 $("#play").onclick = () => (sorgente.suona ? sorgente.ferma() : premi1());
 async function premi1() { try { if (await accendi()) sorgente.parti("ARR" + scelto); } catch (e) { avviso(T("no_audio", { perche: e.message }), true); } }
@@ -392,7 +433,7 @@ async function apri(dati, nome) {
     canzone = await chiedi("apri", { dati: new Uint8Array(dati), titolo: nomeFile, lingua: quale() });
     let salvate = {};
     if (casa) { const r = await fetch("/casa/scheda/" + encodeURIComponent(canzone.titolo)); if (r.ok) salvate = (await r.json()).indicazioni || {}; }
-    esito = null; ind = {}; storia = []; futuro = []; scelto = sorgente.arr = "A"; ruoliDisegnati = "";
+    esito = null; ind = {}; storia = []; futuro = []; scelto = sorgente.arr = "A"; posa = null; ruoliDisegnati = "";
     $("#pezzi").replaceChildren();
     sorgente.metti_canzone(canzone);
     $("#titolo").textContent = nomeFile.replace(/_/g, " ");
