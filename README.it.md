@@ -52,6 +52,7 @@ Serve solo Python 3.9 o successivo, nessuna dipendenza.
 python3 m2s.py canzone.mid                        # sceglie tutto da solo
 python3 m2s.py canzone.mid --A 1:24 --D 57        # consigli: tempo o battuta
 python3 m2s.py canzone.mid --B "parole cantate"   # consiglio: un verso del testo
+python3 m2s.py canzone.mid --riff ABCD         # A-D tengono il giro di accordi della canzone
 python3 m2s.py canzone.mid --close                # accordi alle note più vicine
 python3 m2s.py canzone.mid --da-zero              # dimentica i consigli salvati
 python3 m2s.py canzone.mid --lang en              # messaggi e accordi in inglese
@@ -79,6 +80,7 @@ possono scrivere in ogni modo, `Lam`, `Am`, `H` o `Ré`:
 | `intro`, `finale` | `[1, 4]` |
 | `tracce` | `{"A": [3], "D": [3, 6, 11]}` |
 | `batteria` | `{"A": "stick"}` (`stick`, `leggera`, `piena`, `canzone`) |
+| `riff` | `{"D": true}`: Arranger che tengono il giro di accordi della canzone |
 | `battute`, `mezzo_fill` | `{"A": 8}`, `{"C": true}` |
 | `retrigger` | `{"11": true}` |
 | `close` | `true` |
@@ -92,6 +94,8 @@ possono scrivere in ogni modo, `Lam`, `Am`, `H` o `Ré`:
 3. **Forma.** Fill e stop dalla batteria; da lì la griglia delle frasi di 4 battute.
 4. **Arranger A-D.** Tracce per accumulo. In A stick e charleston, in B e C il rullante, in D la batteria della canzone.
    Otto battute se la frase continua bene, altrimenti quattro.
+   Con **Riff** (il nome è di Ketron) un Arranger tiene il giro di accordi della canzone invece di ridurlo a Do: serve per le canzoni
+   che *sono* il loro giro. Sullo strumento si tiene premuto un solo accordo.
 5. **Break.** Quattro diversi, con le code prese dai fill della canzone.
 
 ## Formato KST (stili solo MIDI)

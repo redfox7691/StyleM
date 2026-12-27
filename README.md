@@ -52,6 +52,7 @@ It needs Python 3.9 or later and nothing else.
 python3 m2s.py song.mid                        # chooses everything by itself
 python3 m2s.py song.mid --A 1:24 --D 57        # hints: a time or a bar
 python3 m2s.py song.mid --B "words sung"       # hint: a line of the lyrics
+python3 m2s.py song.mid --riff ABCD            # A-D keep the song's chord sequence
 python3 m2s.py song.mid --close                # chords to the nearest notes
 python3 m2s.py song.mid --from-scratch         # forgets the saved hints
 python3 m2s.py song.mid --lang it              # messages and chords in Italian
@@ -79,6 +80,7 @@ channels from 1). Keys and values are Italian words, the same in every language;
 | `tracce` | tracks in each Arranger | `{"A": [3], "D": [3, 6, 11]}` |
 | `batteria` | drums | `{"A": "stick"}` (`stick` side stick, `leggera` light, `piena` full, `canzone` from the song) |
 | `battute` | length in bars | `{"A": 8}` |
+| `riff` | Arrangers that keep the song's chord sequence | `{"D": true}` |
 | `mezzo_fill` | small break at bar four | `{"C": true}` |
 | `retrigger` | held notes restart on the new chord | `{"11": true}` |
 | `close` | chords to the nearest notes | `true` |
@@ -92,6 +94,8 @@ channels from 1). Keys and values are Italian words, the same in every language;
 3. **Form.** Fills and stops come from the drums; from there, the grid of 4-bar phrases.
 4. **Arrangers A-D.** Tracks build up. A has side stick and hi-hat, B and C the snare, D the song's own drums.
    Eight bars if the phrase carries on well, otherwise four.
+   With **Riff** (Ketron's own name for it) an Arranger keeps the song's chord sequence instead of reducing it to C: for songs that
+   *are* their chord sequence. On the instrument you hold a single chord.
 5. **Breaks.** Four different ones, with endings taken from the song's fills.
 
 ## The KST format (MIDI-only styles)

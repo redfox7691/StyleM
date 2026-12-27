@@ -8,10 +8,10 @@ export const TIPI = { M: [0, 4, 7], m: [0, 3, 7], sus: [0, 5, 7], dim: [0, 3, 6]
 const ACCORDI = new Set([6, 7, 8, 11, 12]);
 
 /** Nota scritta in Do -> nota dell'accordo. */
-export function trasponi(p, canale, sezione, acc, close) {
+export function trasponi(p, canale, sezione, acc, close, giro = false) {
   // punto di inversione che l'EVM scrive negli stili: accordi fino a Mi e basso fino a Fa verso l'alto, poi un'ottava sotto
   const sposta = acc.f <= (canale === 5 ? 5 : 4) ? acc.f : acc.f - 12;
-  if (sezione === "INT3" || sezione === "END3") return p + sposta;         // giro originale: solo cambio di tonalita'
+  if (giro || sezione === "INT3" || sezione === "END3") return p + sposta;         // giro originale: solo cambio di tonalita'
   const g = p % 12, t = TIPI[acc.t] || TIPI.M;
   const grado = g === 0 ? t[0] : g === 4 ? t[1] : g === 7 ? t[2] : g;
   let q = p - g + grado + sposta;
@@ -145,7 +145,7 @@ export class Suonatore {
     const restano = [];
     for (const n of this.vive) {
       if (n.c === 10 || n.c === 9) { restano.push(n); continue; }
-      const q = trasponi(n.p, n.c, n.sez, this.acc, this.stile.close);
+      const q = trasponi(n.p, n.c, n.sez, this.acc, this.stile.close, this.riff(n.sez));
       if (q === n.q) { restano.push(n); continue; }
       this.uscita.off(n.c, n.q, t);
       if ((n.c === 5 || this.stile.retr.has(n.sez + n.c)) && n.fine - t > 0.06) {
@@ -198,13 +198,16 @@ export class Suonatore {
       this.cursore++;
       const t = this.inizio + e.s * this.tick, fine = this.inizio + e.e * this.tick;
       if (t < this.ora() - 0.05) continue;
-      const intera = this.sez === "CANZONE", q = intera || e.c === 10 || e.c === 9 ? e.p : trasponi(e.p, e.c, this.sez, this.acc, this.stile.close);
+      const intera = this.sez === "CANZONE", q = intera || e.c === 10 || e.c === 9 ? e.p : trasponi(e.p, e.c, this.sez, this.acc, this.stile.close, this.riff(this.sez));
       const doppia = this.vive.findIndex((n) => n.c === e.c && n.q === q);
       if (doppia >= 0) { this.uscita.off(e.c, q, t - 0.002); this.vive.splice(doppia, 1); }
       this.uscita.on(e.c, q, e.v, t);
       this.vive.push({ c: e.c, p: e.p, q, v: e.v, fine, sez: this.sez });
     }
   }
+
+  /** Sezioni che tengono il giro di accordi della canzone: l'Arranger in Riff e il suo Fill. */
+  riff(sez) { return /^(ARR|FIL)/.test(sez) && this.stile.scheda.arranger[sez[3]].riff; }
 
   /** Battuta corrente (da 0) dentro la sezione. */
   battuta() { return this.suona ? Math.max(0, Math.floor((this.ora() - this.inizio) / this.tick / this.canzone.barra)) : 0; }

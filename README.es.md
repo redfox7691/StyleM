@@ -30,7 +30,9 @@ Los volúmenes suelen necesitar un retoque en el instrumento. El proyecto es jov
 2. Pulsa «Tocar». Los acordes salen de los botones, de la canción o de un teclado MIDI.
 3. Si un fragmento no te convence, toca otro: el estilo cambia mientras suena. También eliges pistas, batería, fill, duración,
    Retrigger y Close; todo se puede deshacer.
-4. «Descargar el estilo» y copia el archivo entre los User Styles del instrumento.
+4. Algunas canciones *son* su secuencia de acordes: elige «Secuencia original (Riff)» y se queda en el archivo; en el instrumento
+   mantén un solo acorde.
+5. «Descargar el estilo» y copia el archivo entre los User Styles del instrumento.
 
 Teclas: 1-4 para los Arrangers, F para el fill, B para el break, espacio para empezar y parar.
 

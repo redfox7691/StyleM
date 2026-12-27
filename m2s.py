@@ -596,6 +596,24 @@ def crea(k, ind):
             return min(alt, key=lambda g: abs(g["rango"] - rango))["b"]
         return max(F, key=lambda g: sum(len(k.battuta(c, g["b"] + j)) for j in range(4)))["b"]
 
+    riff = ind.get("riff", {})
+    casa = tonalita(k, r, acc, seg, (0, k.nb, 1))
+
+    def tono(b, n):
+        """Tonalita' di un tratto: quella della canzone, salvo un cambio di tono evidente (stesso modo, maggiore o minore)."""
+        v = Counter()
+        for da, a, peso in ((b, b + n, .6), (b - 4, b + n + 4, .4)):
+            for t, y in punti_tonalita(k, r, acc, seg, max(0, da), min(k.nb, a)).items():
+                v[t] += peso * y
+        f = max(range(12), key=lambda q: v[q, casa[1]])
+        return (f if v[f, casa[1]] - v[casa] > .25 else casa[0]), casa[1]
+
+    def originale(c, b, f):
+        """La battuta com'e' nella canzone, con la tonica f portata a Do: gli accordi restano."""
+        sh = (6 - f) % 12 - 6
+        w = [(max(0, s), d, p + sh, v) for s, d, p, v in k.battuta(c, b)]
+        return [(s, d, p + 12 if p < 28 else p, v) for s, d, p, v in w] if c == basso else w
+
     for i, x in enumerate("ABCD"):
         tr = [c for c in accomp if c in chieste[x]] if x in chieste else accomp[:liv[i]]
         meta = (.15, .45, .7, .95)[i]
@@ -627,14 +645,19 @@ def crea(k, ind):
                         for s, d, p, v in batteria(k, leggeri[i % len(leggeri)], False)
                         if s >= k.bar - passo - 30 and p not in RIDE]
                 P[10] += sposta(w, t0 + j * k.bar)
+            tn = tono(b, nb if continua else 4)
             for c in [basso] + tr:
                 da = fonte(c, bh, f["rango"])
                 for j in range(4):
+                    if riff.get(x):                       # tutte le tracce dalle stesse battute, o gli accordi non combaciano
+                        P[c] += [(s, d, p, round(v * (.9, .95, 1, 1)[i])) for s, d, p, v in
+                                 sposta(originale(c, bh + j, tn[0]), t0 + j * k.bar)]
+                        continue
                     P[c] += [(s, d, p, round(v * (.9, .95, 1, 1)[i])) for s, d, p, v in
                              sposta(in_do(k, c, da + j, acc, seg, c == basso, conta), t0 + j * k.bar)]
         S["ARR" + x] = (nb, {M[c]: w for c, w in P.items()})
         scelte[x] = dict(battute=[b, b + (nb if continua else 4) - 1], lunghezza=nb, canali=[basso] + tr, batteria=BATTERIE[livello],
-                         mezzo_fill=mezzo, note_accordo=round(f["ok"], 2), basso_su_fondamentale=f["rad"])
+                         riff=bool(riff.get(x)), tonalita=testi.nome_accordo(tn[0], "m" if tn[1] else "M"), mezzo_fill=mezzo, note_accordo=round(f["ok"], 2), basso_su_fondamentale=f["rad"])
         # fill: dal meno al piu' mosso
         fb = ind.get("fill_scelti", {}).get(x)
         if fb is None and ordine_f:
@@ -647,7 +670,10 @@ def crea(k, ind):
         if livello < 3:                        # chi sta sul charleston ci resta anche nel fill
             P[10] = [(s, d, 42 if p in RIDE else p, round(v * (.85, .95, 1)[livello])) for s, d, p, v in P[10]]
         for c in [basso] + tr:
-            P[M[c]] = in_do(k, c, fb if k.battuta(c, fb) else b + 3, acc, seg, c == basso)
+            if riff.get(x):
+                P[M[c]] = originale(c, fb, tono(fb - 3, 4)[0])
+            else:
+                P[M[c]] = in_do(k, c, fb if k.battuta(c, fb) else b + 3, acc, seg, c == basso)
         P[10] = [z for z in P[10] if not (z[2] in CRASH and z[0] < 60)]      # il crash d'attacco non e' del fill
         S["FIL" + x] = (1, P)
         scelte[x]["fill"] = fb
@@ -906,7 +932,7 @@ def stile(k, ind):
     """Dalla canzone e dalle indicazioni a tutto quello che serve: sezioni, scheda, mappa, modi e file."""
     S, M, scheda, righe = crea(k, ind)
     retr = tenute(k, S, M, ind)
-    close = {("ARR" + a, x) for a in "ABCD" for x in M.values() if x in coda.PARTI} if ind.get("close") else set()
+    close = {("ARR" + a, x) for a in "ABCD" if not ind.get("riff", {}).get(a) for x in M.values() if x in coda.PARTI} if ind.get("close") else set()
     scheda["retrigger"] = {a: sorted(c for c, y in M.items() if ("ARR" + a, y) in retr) for a in "ABCD"}
     return dict(S=S, M=M, scheda=scheda, righe=righe, retrigger=retr, close=close, kst=componi(k, S, M, retr, close))
 
@@ -919,6 +945,7 @@ def main():
     a.add_argument("-o", help=t("c_cartella"), default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "stili"))
     for y in "ABCD":
         a.add_argument("--" + y, metavar="m:ss", help=t("c_consiglio", y))
+    a.add_argument("--riff", metavar="ABCD", help=t("c_riff"))
     a.add_argument("--close", action=argparse.BooleanOptionalAction, help=t("c_close"))
     a.add_argument("--da-zero", "--from-scratch", action="store_true", help=t("c_da_zero"))
     a.add_argument("--lingua", "--lang", choices=testi.LINGUE, help=t("c_lingua"))
@@ -935,6 +962,8 @@ def main():
         for y in "ABCD":
             if getattr(x, y):
                 ind.setdefault("arranger", {})[y] = battuta_da(k, getattr(x, y), fase)
+        if x.riff is not None:
+            ind["riff"] = {y: True for y in "ABCD" if y in x.riff.upper()}
         if x.close is not None:
             ind["close"] = x.close
         e = stile(k, ind)

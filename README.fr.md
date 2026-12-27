@@ -30,7 +30,9 @@ Les volumes demandent souvent une retouche sur l'instrument. Le projet est jeune
 2. Appuyez sur « Jouer ». Les accords viennent des boutons, du morceau ou d'un clavier MIDI.
 3. Si un passage ne vous convainc pas, touchez-en un autre : le style change pendant qu'il joue. Vous choisissez aussi les pistes,
    la batterie, le fill, la longueur, Retrigger et Close ; tout peut être annulé.
-4. « Télécharger le style », puis copiez le fichier parmi les User Styles de l'instrument.
+4. Certains morceaux *sont* leur suite d'accords : choisissez « Suite d'origine (Riff) » et elle reste dans le fichier ; sur l'instrument,
+   tenez un seul accord.
+5. « Télécharger le style », puis copiez le fichier parmi les User Styles de l'instrument.
 
 Touches : 1-4 pour les Arrangers, F pour le fill, B pour le break, espace pour démarrer et arrêter.
 

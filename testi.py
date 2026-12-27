@@ -6,7 +6,7 @@ I nomi dentro la scheda (ruoli, indicazioni) non si traducono: sono dati, uguali
 """
 import os
 
-VERSIONE = "0.9.2"      # unico posto: la leggono pagina, riga di comando, scheda e mappa
+VERSIONE = "0.9.3"      # unico posto: la leggono pagina, riga di comando, scheda e mappa
 LINGUE = ("it", "en", "fr", "de", "es")
 lingua = "it"
 
@@ -165,6 +165,9 @@ Compases contados desde 0, canales desde 1."""),
         "où prendre l'Arranger %s",
         "woher Arranger %s kommt",
         "de dónde tomar el Arranger %s"),
+    "c_riff": ("Arranger che tengono il giro di accordi della canzone, es. ABCD oppure D", "Arrangers that keep the song's chord sequence, e.g. ABCD or D",
+               "Arrangers qui gardent la suite d'accords du morceau, p. ex. ABCD ou D", "Arranger, die die Akkordfolge des Songs behalten, z. B. ABCD oder D",
+               "Arrangers que conservan la secuencia de acordes de la canción, p. ej. ABCD o D"),
     "c_close": ("accordi portati alle note più vicine (modo Close)", "chords moved to the nearest notes (Close mode)",
         "accords vers les notes les plus proches (mode Close)",
         "Akkorde zu den nächstliegenden Noten (Close-Modus)",

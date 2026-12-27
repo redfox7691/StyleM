@@ -31,7 +31,9 @@ Die Lautstärken brauchen am Instrument oft etwas Nacharbeit. Das Projekt ist ju
 2. Drücken Sie „Abspielen“. Die Akkorde kommen von den Tasten der Seite, aus dem Song oder von einem MIDI-Keyboard.
 3. Gefällt Ihnen ein Abschnitt nicht, tippen Sie auf einen anderen: Der Style ändert sich, während er spielt. Auch Spuren, Schlagzeug,
    Fill, Länge, Retrigger und Close wählen Sie selbst; alles lässt sich rückgängig machen.
-4. „Style herunterladen“ und die Datei zu den User Styles des Instruments kopieren.
+4. Manche Songs *sind* ihre Akkordfolge: Wählen Sie „Originalfolge (Riff)“, dann bleibt sie in der Datei; am Instrument halten Sie
+   nur einen Akkord.
+5. „Style herunterladen“ und die Datei zu den User Styles des Instruments kopieren.
 
 Tasten: 1-4 für die Arranger, F für Fill, B für Break, Leertaste für Start und Stopp.
 

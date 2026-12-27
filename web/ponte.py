@@ -35,14 +35,14 @@ def aggiorna(indicazioni, lingua="it"):
     mz = k.bar // seg
     sezioni = {s: dict(battute=nb, parti={str(c): [x for n in m2s.pulisci(w, nb * k.bar) for x in n]
                                           for c, w in tr.items()}) for s, (nb, tr) in e["S"].items()}
-    giri = {}
+    giri, usati = {}, {}
     for a, x in e["scheda"]["arranger"].items():       # gli accordi veri della canzone sotto ogni Arranger
         b, z = x["battute"]
         n = z - b + 1
-        giri[a] = [[j * seg, *acc[min(len(acc) - 1, b * mz + j % (n * mz))]] for j in range(x["lunghezza"] * mz)]
-    usati = {}
-    for f, t in (z for g in giri.values() for _, *z in g):
-        usati[f, t] = usati.get((f, t), 0) + 1
+        veri = [[j * seg, *acc[min(len(acc) - 1, b * mz + j % (n * mz))]] for j in range(x["lunghezza"] * mz)]
+        for _, *z in veri:
+            usati[tuple(z)] = usati.get(tuple(z), 0) + 1
+        giri[a] = [[0, *testi.leggi_accordo(x["tonalita"])]] if x["riff"] else veri      # nel Riff si tiene un accordo solo
     return json.dumps(dict(
         scheda=e["scheda"], righe=e["righe"], sezioni=sezioni, giri=giri,
         tonica=testi.leggi_accordo(e["scheda"]["intro"]["tonalita"]),

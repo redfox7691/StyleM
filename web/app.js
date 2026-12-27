@@ -250,9 +250,12 @@ function disegna() {
   const metti = (dove, v) => scegli((x) => ((x[dove] ??= {})[scelto] = v));
   const fill = el("select", { "aria-label": "Fill", onchange: (e) => metti("fill_scelti", +e.target.value) },
     ...[...new Set([...s.fill_buoni, a.fill])].sort((p, q) => p - q).map((b) => el("option", { value: b, selected: b === a.fill }, T("quello_a", { ora: canzone.ore[b] }))));
-  const [da, al] = a.battute, tutte = ["arranger", "battute", "batteria", "mezzo_fill", "fill_scelti", "tracce"];
+  const [da, al] = a.battute, tutte = ["arranger", "riff", "battute", "batteria", "mezzo_fill", "fill_scelti", "tracce"];
   $("#regola-corpo").replaceChildren(...[
     el("p", {}, T("prende_da", { ora: canzone.ore[da], da, al }), el("span", { class: "mio" }, T(mio ? "scelto_tu" : "automatico"))),
+    voce(T("accordi"), barra([[false, T("dai_tasti")], [true, T("riff")]], a.riff, (v) => metti("riff", v))),
+    a.riff ? el("p", {}, T("riff_cosa", { a: a.tonalita })) : null,
+    ABCD.some((x) => s.arranger[x].riff !== a.riff) ? el("div", {}, el("button", { onclick: () => scegli((x) => (x.riff = Object.fromEntries(ABCD.map((y) => [y, a.riff])))) }, T("riff_tutti"))) : null,
     voce(T("batteria"), barra(BATTERIE.map((x) => [x, T(x)]), a.batteria, (v) => metti("batteria", v))),
     voce(T("lunghezza"), barra([4, 8].map((n) => [n, T("n_battute", { n })]), a.lunghezza, (v) => metti("battute", v))),
     voce("Fill", fill),
