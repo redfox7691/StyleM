@@ -35,6 +35,7 @@ const TESTI = {
   non_uso: ["Non riesco a usare {nome}: {perche}.", "Cannot use {nome}: {perche}.", "Impossible d'utiliser {nome} : {perche}.", "{nome} kann nicht verwendet werden: {perche}.", "No se puede usar {nome}: {perche}."],
   lingua: ["Lingua", "Language", "Langue", "Sprache", "Idioma"],
   novita: ["Che cosa è cambiato nelle versioni", "What changed in each version", "Ce qui a changé dans chaque version", "Was sich in jeder Version geändert hat", "Qué ha cambiado en cada versión"],
+  visite: ["Questa pagina conta le visite con {}, senza cookie e senza conservare gli indirizzi IP. Le canzoni che apri restano nel tuo computer.", "This page counts visits with {}, without cookies and without storing IP addresses. The songs you open stay on your computer.", "Cette page compte les visites avec {}, sans cookies et sans conserver les adresses IP. Les morceaux que vous ouvrez restent sur votre ordinateur.", "Diese Seite zählt Besuche mit {}, ohne Cookies und ohne IP-Adressen zu speichern. Die Songs, die Sie öffnen, bleiben auf Ihrem Computer.", "Esta página cuenta las visitas con {}, sin cookies y sin guardar las direcciones IP. Las canciones que abres se quedan en tu ordenador."],
   segnala: ["Segnala un problema", "Report a problem", "Signaler un problème", "Problem melden", "Informar de un problema"],
   // testata
   annulla: ["Annulla", "Undo", "Annuler", "Rückgängig", "Deshacer"],

@@ -408,6 +408,15 @@ function disegnaVersione() {
     el("dd", {}, ...cose.map((c) => el("p", {}, colonna(c)))),
   ]));
 }
+/**
+ * Contatore delle visite, solo sulla pagina pubblica: chi usa web.py non contatta nessuno.
+ * Percorso e titolo sono fissi: il titolo vero contiene il nome della canzone e non deve uscire dal computer.
+ */
+if (location.hostname === "redfox7691.github.io") {
+  window.goatcounter = { path: "/StyleM/web/", title: "StyleM" };
+  document.head.append(el("script", { src: "https://gc.zgo.at/count.v5.js", crossorigin: "anonymous", integrity: "sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ", "data-goatcounter": "https://redfox7691.goatcounter.com/count" }));
+  $("#visite").hidden = false;
+}
 /** Un link a .../web/#novita apre la storia: comodo da mettere in un messaggio. */
 function apriNovita() { if (location.hash === "#novita") { $("#novita").open = true; $("#novita").scrollIntoView(); } }
 addEventListener("hashchange", apriNovita);

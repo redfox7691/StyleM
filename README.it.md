@@ -46,6 +46,7 @@ Tasti: 1-4 per gli Arranger, F fill, B break, spazio per avviare e fermare.
 StyleM gira **dentro il browser** (Pyodide): nessuna canzone viene caricata altrove. `web.py` serve solo i file della
 cartella, ascolta solo su questo computer e salva in `stili/`. La prima volta serve la rete per scaricare Pyodide
 (circa 13 MB); per farne a meno si mette una copia del pacchetto npm `pyodide` in `web/vendor/pyodide/`.
+Solo la pagina online conta le visite, con [GoatCounter](https://www.goatcounter.com/help/privacy): niente cookie, e nessun dato sulle canzoni.
 
 L'ascolto serve a scegliere: gli accordi li calcola la pagina e possono differire da quelli dello strumento.
 

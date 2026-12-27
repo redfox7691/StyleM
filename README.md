@@ -46,6 +46,7 @@ Keys: 1-4 for the Arrangers, F fill, B break, space to start and stop.
 StyleM runs **inside the browser** (Pyodide): no song is uploaded anywhere. `web.py` only serves the files in this folder,
 is only reachable from this computer and saves to `stili/`. The first time it needs the network to download Pyodide
 (about 13 MB); to do without, put a copy of the `pyodide` npm package in `web/vendor/pyodide/`.
+Only the online page counts visits, with [GoatCounter](https://www.goatcounter.com/help/privacy): no cookies, and nothing about your songs.
 
 Playback is there to help you choose: the page works out the chords, and the instrument may voice them differently.
 
