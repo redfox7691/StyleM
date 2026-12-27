@@ -98,6 +98,7 @@ export class Suonatore {
     this.cursore = w.findIndex((e) => e.s >= daTick);
     if (this.cursore < 0) this.cursore = w.length;
     this.accGiro = -1;
+    if (this.giro && /^(INT|END)/.test(sezione)) { const [f, t] = this.stile.tonica; this.acc = { f, t }; }
     this.quando();
   }
 

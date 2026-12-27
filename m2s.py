@@ -314,8 +314,20 @@ def nome(a):
     return testi.nome_accordo(*a)
 
 
-def tonalita(k, r, acc, seg, da, a):
-    """Tonalita' (fondamentale, minore) dagli accordi e dalle note di un tratto."""
+def tonalita(k, r, acc, seg, *tratti):
+    """Tonalita' (fondamentale, minore) da uno o piu' tratti (da, a, peso).
+
+    Poche battute ingannano (Sol-Do-Sol-Do e' Sol o Do?): intro e finale si giudicano insieme a cio' che li circonda.
+    """
+    tot = Counter()
+    for da, a, peso in tratti:
+        if a > da:
+            for t, x in punti_tonalita(k, r, acc, seg, da, a).items():
+                tot[t] += peso * x
+    return max(tot, key=tot.get)
+
+
+def punti_tonalita(k, r, acc, seg, da, a):
     h = Counter()
     for c, w in k.note.items():
         if r.get(c) in ("batteria", None) or k.prog.get(c, 0) >= 112:
@@ -335,7 +347,7 @@ def tonalita(k, r, acc, seg, da, a):
     for q, w in ((da * mz, .08), (a * mz - 1, .12)):
         if 0 <= q < len(acc) and acc[q][1] in "Mm":
             ris[acc[q][0], int(acc[q][1] == "m")] += w
-    return max(ris, key=ris.get)
+    return ris
 
 
 # ---------------------------------------------------------------- forma
@@ -687,7 +699,8 @@ def crea(k, ind):
     finale = ind.get("finale") or ([f0, ult] if ult >= f0 else [max(0, ult - 3), ult])
     ton = {}
     for sez, (x, y) in (("INT3", intro), ("END3", finale)):
-        t, mi = tonalita(k, r, acc, seg, x, y + 1)
+        accanto = (y + 1, min(k.nb, y + 17), .5) if sez == "INT3" else (max(0, x - 16), x, .7)
+        t, mi = tonalita(k, r, acc, seg, (x, y + 1, .6), accanto, (0, k.nb, 1 if sez == "INT3" else .4))
         sh = (6 - t) % 12 - 6
         ton[sez] = testi.nome_accordo(t, "m" if mi else "M")
         P = defaultdict(list)

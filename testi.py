@@ -6,7 +6,7 @@ I nomi dentro la scheda (ruoli, indicazioni) non si traducono: sono dati, uguali
 """
 import os
 
-VERSIONE = "0.9.1"      # unico posto: la leggono pagina, riga di comando, scheda e mappa
+VERSIONE = "0.9.2"      # unico posto: la leggono pagina, riga di comando, scheda e mappa
 LINGUE = ("it", "en", "fr", "de", "es")
 lingua = "it"
 

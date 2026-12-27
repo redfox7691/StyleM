@@ -393,7 +393,7 @@ async function apri(dati, nome) {
     $("#bpm").value = Math.round(canzone.bpm);
     const e = await chiedi("aggiorna", { indicazioni: salvate, lingua: quale() });
     ind = richiesta = salvate; esito = e; sorgente.metti(e);
-    const [f, t] = e.giri.A[0].slice(1);
+    const [f, t] = e.tonica;                      // con la tonica le Intro suonano nella tonalita' della canzone
     sorgente.acc = { f, t }; tipoAcc = t;
     $("#inizio").hidden = true; $("#lavoro").hidden = false;
     disegna(); scrollTo(0, 0);

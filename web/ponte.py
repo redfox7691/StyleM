@@ -45,6 +45,7 @@ def aggiorna(indicazioni, lingua="it"):
         usati[f, t] = usati.get((f, t), 0) + 1
     return json.dumps(dict(
         scheda=e["scheda"], righe=e["righe"], sezioni=sezioni, giri=giri,
+        tonica=testi.leggi_accordo(e["scheda"]["intro"]["tonalita"]),
         accordi=[list(z) for z in sorted(usati, key=lambda z: -usati[z])[:8]],
         parti={str(c): x for c, x in m2s.parti(k, e["M"]).items()},
         canali={str(c): x for c, x in e["M"].items()},
