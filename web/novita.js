@@ -3,6 +3,9 @@
 // Storia delle versioni, dalla piu' recente: [versione, giorno, cambiamenti], ogni cambiamento in [italiano, inglese, francese, tedesco, spagnolo].
 // Solo cio' che nota chi usa la pagina. La prima riga deve avere lo stesso numero di VERSIONE in ../testi.py.
 export const NOVITA = [
+  ["0.9.11", "2026-12-28", [
+    ["Sul telefono, un pulsante per mandarsi il link e ritrovare la pagina al computer.", "On a phone, a button to send yourself the link and find the page again on your computer.", "Sur téléphone, un bouton pour s'envoyer le lien et retrouver la page sur l'ordinateur.", "Auf dem Handy: ein Button, um sich den Link zu senden und die Seite am Computer wiederzufinden.", "En el móvil, un botón para enviarte el enlace y encontrar la página en el ordenador."],
+  ]],
   ["0.9.10", "2026-12-27", [
     ["La pagina conta le visite, senza cookie. Le canzoni restano nel tuo computer, come prima.", "The page counts visits, without cookies. Your songs stay on your computer, as before.", "La page compte les visites, sans cookies. Vos morceaux restent sur votre ordinateur, comme avant.", "Die Seite zählt Besuche, ohne Cookies. Ihre Songs bleiben wie bisher auf Ihrem Computer.", "La página cuenta las visitas, sin cookies. Tus canciones se quedan en tu ordenador, como antes."],
   ]],

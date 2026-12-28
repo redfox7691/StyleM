@@ -412,11 +412,22 @@ function disegnaVersione() {
  * Contatore delle visite, solo sulla pagina pubblica: chi usa web.py non contatta nessuno.
  * Percorso e titolo sono fissi: il titolo vero contiene il nome della canzone e non deve uscire dal computer.
  */
+const PUBBLICA = "https://redfox7691.github.io/StyleM/";
+let da = document.referrer.startsWith(location.origin) ? "" : document.referrer;
+try { da = decodeURIComponent(location.hash.match(/^#da=(https?%3A.*)/)?.[1] ?? "") || da; } catch { /* link rovinato: la provenienza non conta */ }
+if (location.hash.startsWith("#da=")) history.replaceState(null, "", location.pathname);
 if (location.hostname === "redfox7691.github.io") {
-  window.goatcounter = { path: "/StyleM/web/", title: "StyleM" };
+  window.goatcounter = { path: "/StyleM/web/", title: "StyleM", referrer: da };
   document.head.append(el("script", { src: "https://gc.zgo.at/count.v5.js", crossorigin: "anonymous", integrity: "sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ", "data-goatcounter": "https://redfox7691.goatcounter.com/count" }));
   $("#visite").hidden = false;
 }
+/** Solo sul telefono (lo decide lo stile): condivide il link; dove non si puo' lo copia, e se neppure quello prepara una email. */
+$("#manda").onclick = async () => {
+  try {
+    if (navigator.share) await navigator.share({ title: "StyleM", url: PUBBLICA });
+    else { await navigator.clipboard.writeText(PUBBLICA); avviso(T("copiato")); }
+  } catch (e) { if (e.name !== "AbortError") location.href = `mailto:?subject=StyleM&body=${encodeURIComponent(PUBBLICA)}`; }
+};
 /** Un link a .../web/#novita apre la storia: comodo da mettere in un messaggio. */
 function apriNovita() { if (location.hash === "#novita") { $("#novita").open = true; $("#novita").scrollIntoView(); } }
 addEventListener("hashchange", apriNovita);

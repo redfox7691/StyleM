@@ -9,5 +9,10 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0; url=web/">
+<script>
+  // la provenienza (Facebook, un sito...) si perderebbe in questo passaggio: la si porta alla pagina vera
+  var da = document.referrer.indexOf("http") === 0 && document.referrer.indexOf(location.origin) !== 0 ? "#da=" + encodeURIComponent(document.referrer) : "";
+  location.replace("web/" + (location.hash || da));
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=web/"></noscript>
 <a href="web/">StyleM</a>

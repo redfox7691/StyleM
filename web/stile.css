@@ -41,6 +41,8 @@ button:disabled { opacity: .45; cursor: default; }
 #deposito { margin: 32px 0; padding: 36px 28px; background: var(--nastro); color: var(--su-nastro); border-radius: 8px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 20px; }
 #deposito.sopra { background: var(--nastro2); }
 #deposito .tasto { background: var(--B); border-color: var(--B); color: var(--inchiostro); }
+#dal-telefono { display: none; }
+@media (pointer: coarse) and (max-width: 600px) { #dal-telefono { display: block; margin-bottom: 32px; } #manda { display: flex; margin-top: 10px; } }
 #basi ul { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--riga); }
 #basi li button { width: 100%; border: 0; border-bottom: 1px solid var(--riga); border-radius: 0; background: none; font-size: 20px; padding: 11px 6px; }
 #basi li button:hover:not(:disabled) { background: var(--chiaro); }
