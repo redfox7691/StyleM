@@ -68,13 +68,24 @@ class Canzone:
             fuori = {q for q, x in self.testo if sigla.match(x.strip())}
             self.testo = [(q, x) for q, x in self.testo if not sigla.match(x.strip())]
             self.sillabe = [q for q in self.sillabe if q not in fuori or any(q == y for y, _ in self.testo)]
-        self.tempo = self.tempo or b"\x07\xa1\x20"
         self.metro = self.metro or (4, 4)
         self.bar = TPQ * 4 * self.metro[0] // self.metro[1]
         for w in self.note.values():
             w.sort()
         self.nb = max(s + d for w in self.note.values() for s, d, _, _ in w) // self.bar + 1
+        self.tempo = self._tempo().to_bytes(3, "big")
         self.bpm = 60e6 / int.from_bytes(self.tempo, "big")
+
+    def _tempo(self):
+        """Il tempo che regge la canzone (mediana sulle battute suonate): spesso la prima battuta e' solo preparazione, con un tempo suo."""
+        inizio = min(s for w in self.note.values() for s, *_ in w)
+        cambi = [(0, 500000)] + sorted(self.tempi, key=lambda x: x[0]) + [(max(inizio + 1, self.nb * self.bar), 0)]
+        durate = sorted((v, z - max(q, inizio)) for (q, v), (z, _) in zip(cambi, cambi[1:]) if z > max(q, inizio))
+        meta, tot = sum(d for _, d in durate) / 2, 0
+        for v, d in durate:
+            tot += d
+            if tot >= meta:
+                return max(1, v)
 
     def _traccia(self, t, div):
         i = tk = rs = 0
@@ -90,7 +101,6 @@ class Canzone:
                 i = j + l
                 if ty == 0x51:
                     self.tempi.append((now, int.from_bytes(x, "big")))
-                    self.tempo = self.tempo or x
                 elif ty == 0x58 and self.metro is None:
                     self.metro = (x[0], 1 << x[1])
                 elif ty == 3:
