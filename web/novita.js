@@ -3,6 +3,9 @@
 // Storia delle versioni, dalla piu' recente: [versione, giorno, cambiamenti], ogni cambiamento in [italiano, inglese, francese, tedesco, spagnolo].
 // Solo cio' che nota chi usa la pagina. La prima riga deve avere lo stesso numero di VERSIONE in ../testi.py.
 export const NOVITA = [
+  ["0.9.13", "2026-12-28", [
+    ["Quando esce una versione nuova, la pagina si aggiorna da sola.", "When a new version comes out, the page updates itself.", "Quand une nouvelle version sort, la page se met à jour toute seule.", "Erscheint eine neue Version, aktualisiert sich die Seite von selbst.", "Cuando sale una versión nueva, la página se actualiza sola."],
+  ]],
   ["0.9.12", "2026-12-28", [
     ["Corretto: se la prima battuta del MIDI ha un tempo diverso dal resto, lo stile usciva troppo veloce o troppo lento.", "Fixed: when the first bar of the MIDI file has a different tempo from the rest, the style came out too fast or too slow.", "Corrigé : quand la première mesure du fichier MIDI a un tempo différent du reste, le style sortait trop rapide ou trop lent.", "Behoben: Hat der erste Takt der MIDI-Datei ein anderes Tempo als der Rest, wurde der Style zu schnell oder zu langsam.", "Corregido: si el primer compás del MIDI tiene un tempo distinto del resto, el estilo salía demasiado rápido o demasiado lento."],
   ]],

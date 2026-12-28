@@ -431,7 +431,14 @@ $("#manda").onclick = async () => {
 /** Un link a .../web/#novita apre la storia: comodo da mettere in un messaggio. */
 function apriNovita() { if (location.hash === "#novita") { $("#novita").open = true; $("#novita").scrollIntoView(); } }
 addEventListener("hashchange", apriNovita);
-fetch(new URL("../testi.py", import.meta.url)).then((r) => r.text()).then((s) => { versione = s.match(/^VERSIONE = "([^"]+)"/m)?.[1] ?? ""; disegnaVersione(); }).catch(() => { });
+fetch(new URL("../testi.py", import.meta.url), { cache: "no-cache" }).then((r) => r.text()).then((s) => { versione = s.match(/^VERSIONE = "([^"]+)"/m)?.[1] ?? ""; disegnaVersione(); return rinfresca(); }).catch(() => { });
+/** GitHub fa conservare i file per 10 minuti: se la pagina in memoria e' piu' vecchia del motore la si riprende, una volta sola e mai a canzone aperta. */
+async function rinfresca() {
+  if (!versione || versione === NOVITA[0][0] || canzone || sessionStorage.getItem("stylem-rinfresco") === versione) return;
+  sessionStorage.setItem("stylem-rinfresco", versione);
+  await Promise.all(["./", "app.js", "testi.js", "novita.js", "suonatore.js", "motore.js", "ponte.py", "stile.css"].map((f) => fetch(new URL(f, import.meta.url), { cache: "reload" })));
+  if (!canzone) location.reload();
+}
 /** Cambia lingua senza fermare la musica: il motore ridice gli stessi risultati nella lingua nuova. */
 async function parla(l) {
   if (l === quale()) return;

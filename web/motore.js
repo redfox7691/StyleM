@@ -16,7 +16,7 @@ async function avvia() {
   const { loadPyodide } = await import(base + "pyodide.mjs");
   const py = await loadPyodide({ indexURL: base });
   for (const [da, a] of [["../testi.py", "testi.py"], ["../coda.py", "coda.py"], ["../m2s.py", "m2s.py"], ["../real_chord.txt", "real_chord.txt"], ["ponte.py", "ponte.py"]]) {
-    const r = await fetch(new URL(da, import.meta.url));
+    const r = await fetch(new URL(da, import.meta.url), { cache: "no-cache" });      // chiede se e' cambiato
     if (!r.ok) throw new Error(a);
     py.FS.writeFile(`/home/pyodide/${a}`, await r.text());
   }
