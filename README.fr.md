@@ -31,6 +31,8 @@ Les volumes demandent souvent une retouche sur l'instrument. Le projet est jeune
 
 ## Mode d'emploi
 
+Avant de commencer, deux minutes de lecture : **[dix conseils pour un bon style](https://redfox7691.github.io/StyleM/web/guida.html?lang=fr)**.
+
 1. Ouvrez la [page](https://redfox7691.github.io/StyleM/) et déposez un fichier MIDI.
 2. Appuyez sur « Jouer ». Les accords viennent des boutons, du morceau ou d'un clavier MIDI.
 3. Si un passage ne vous convainc pas, touchez-en un autre : le style change pendant qu'il joue. Vous choisissez aussi les pistes,
@@ -58,7 +60,7 @@ python3 m2s.py --help                # toutes les options, en français
 - La tonalité de l'Intro 3 et de l'Ending 3 est estimée : si elles jouent dans une autre tonalité, choisissez la bonne dans les menus sous le titre.
 - Si le MIDI n'a pas de paroles, la mélodie est devinée : si le chant se retrouve dans le style, donnez à sa piste le rôle « mélodie ».
 - Les fichiers MIDI aux mesures irrégulières peuvent sortir de la grille.
-- Le tempo et la mesure sont ceux du début du morceau.
+- Un style n'a qu'un seul tempo : celui qui vaut pour la plus grande partie du morceau. La mesure est celle du début.
 
 ## Licence
 

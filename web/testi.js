@@ -37,6 +37,7 @@ const TESTI = {
   dal_telefono: ["Sei al telefono? I MIDI e la chiavetta per l'arranger di solito stanno al computer. {}", "On your phone? MIDI files and the USB stick for the arranger are usually at the computer. {}", "Sur votre téléphone ? Les fichiers MIDI et la clé USB pour l'arrangeur sont souvent du côté de l'ordinateur. {}", "Am Handy? MIDI-Dateien und der USB-Stick fürs Keyboard sind meist beim Computer. {}", "¿Estás en el móvil? Los MIDI y la memoria USB para el arranger suelen estar junto al ordenador. {}"],
   manda: ["Mandati il link", "Send yourself the link", "Envoyez-vous le lien", "Link an mich senden", "Envíate el enlace"],
   copiato: ["Link copiato: incollalo in un messaggio per te.", "Link copied: paste it into a message to yourself.", "Lien copié : collez-le dans un message pour vous.", "Link kopiert: Fügen Sie ihn in eine Nachricht an sich selbst ein.", "Enlace copiado: pégalo en un mensaje para ti."],
+  guida: ["Dieci consigli per un buono stile", "Ten tips for a good style", "Dix conseils pour un bon style", "Zehn Tipps für einen guten Style", "Diez consejos para un buen estilo"],
   novita: ["Che cosa è cambiato nelle versioni", "What changed in each version", "Ce qui a changé dans chaque version", "Was sich in jeder Version geändert hat", "Qué ha cambiado en cada versión"],
   visite: ["Questa pagina conta le visite con {}, senza cookie e senza conservare gli indirizzi IP. Le canzoni che apri restano nel tuo computer.", "This page counts visits with {}, without cookies and without storing IP addresses. The songs you open stay on your computer.", "Cette page compte les visites avec {}, sans cookies et sans conserver les adresses IP. Les morceaux que vous ouvrez restent sur votre ordinateur.", "Diese Seite zählt Besuche mit {}, ohne Cookies und ohne IP-Adressen zu speichern. Die Songs, die Sie öffnen, bleiben auf Ihrem Computer.", "Esta página cuenta las visitas con {}, sin cookies y sin guardar las direcciones IP. Las canciones que abres se quedan en tu ordenador."],
   segnala: ["Segnala un problema", "Report a problem", "Signaler un problème", "Problem melden", "Informar de un problema"],
@@ -144,6 +145,8 @@ const TESTI = {
 
 let lingua = "it";
 try { lingua = localStorage.getItem("m2s-lingua"); } catch { /* si decide dal browser */ }
+const chiesta = new URLSearchParams(location.search).get("lang");      // un link puo' portare la sua lingua, senza cambiare quella scelta
+if (QUALE.includes(chiesta)) lingua = chiesta;
 if (!QUALE.includes(lingua)) lingua = (navigator.languages ?? [navigator.language]).map((l) => l.slice(0, 2).toLowerCase()).find((l) => QUALE.includes(l)) ?? "en";
 
 export const quale = () => lingua;
@@ -178,5 +181,6 @@ export function traduci() {
 export function cambiaLingua(nuova) {
   lingua = nuova;
   try { localStorage.setItem("m2s-lingua", nuova); } catch { /* vale per questa visita */ }
+  if (chiesta) history.replaceState(null, "", location.pathname + location.hash);
   traduci();
 }

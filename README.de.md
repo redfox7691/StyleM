@@ -32,6 +32,8 @@ Die Lautstärken brauchen am Instrument oft etwas Nacharbeit. Das Projekt ist ju
 
 ## So geht's
 
+Vorab zwei Minuten Lektüre: **[zehn Tipps für einen guten Style](https://redfox7691.github.io/StyleM/web/guida.html?lang=de)**.
+
 1. Öffnen Sie die [Seite](https://redfox7691.github.io/StyleM/) und ziehen Sie eine MIDI-Datei hinein.
 2. Drücken Sie „Abspielen“. Die Akkorde kommen von den Tasten der Seite, aus dem Song oder von einem MIDI-Keyboard.
 3. Gefällt Ihnen ein Abschnitt nicht, tippen Sie auf einen anderen: Der Style ändert sich, während er spielt. Auch Spuren, Schlagzeug,
@@ -59,7 +61,7 @@ python3 m2s.py --help                # alle Optionen, auf Deutsch
 - Die Tonart von Intro 3 und Ending 3 wird geschätzt: Klingen sie in einer anderen Tonart, wählen Sie die richtige in den Menüs unter dem Titel.
 - Enthält die MIDI-Datei keinen Liedtext, wird die Melodie geraten: Landet der Gesang im Style, geben Sie seiner Spur die Rolle „Melodie“.
 - MIDI-Dateien mit unregelmäßigen Takten können aus dem Raster laufen.
-- Tempo und Taktart gelten so, wie sie am Anfang des Songs stehen.
+- Ein Style hat nur ein Tempo: das, das für den größten Teil des Songs gilt. Die Taktart ist die vom Anfang.
 
 ## Lizenz
 

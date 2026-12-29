@@ -9,6 +9,7 @@
 **It is not magic: you choose.** Fully automatic conversion works well only with particularly simple songs. With all the others it is a first
 proposal: listen to the sections of the song and pick by hand the ones for A, B, C and D. It takes a couple of minutes, and that is
 where a good style comes from.
+Before you start, a two-minute read: **[ten tips for a good style](https://redfox7691.github.io/StyleM/web/guida.html?lang=en)**.
 
 Give it a song and get a complete style: Arrangers A-D, Fills, Breaks, three Intros and three Endings. Then adjust it with a few
 clicks, hearing the result straight away, and finish it on the instrument with sounds, mix and Real Chord.
@@ -130,7 +131,7 @@ Worked out from existing styles and from Ketron's guide
 - Without lyrics in the MIDI file the melody is a guess: if the vocal line ends up in the style, set its track to "melody".
 - The key of Intro 3 and Ending 3 is a guess: if they play in another key, choose the right one from the menus under the title.
 - MIDI files with irregular bars may slip off the grid.
-- Tempo and time signature are the ones at the start of the song.
+- A style has a single tempo: the one that holds for most of the song. The time signature is the one at the start.
 
 ## Licence
 

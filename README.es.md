@@ -31,6 +31,8 @@ Los volúmenes suelen necesitar un retoque en el instrumento. El proyecto es jov
 
 ## Cómo se usa
 
+Antes de empezar, dos minutos de lectura: **[diez consejos para un buen estilo](https://redfox7691.github.io/StyleM/web/guida.html?lang=es)**.
+
 1. Abre la [página](https://redfox7691.github.io/StyleM/) y arrastra un archivo MIDI.
 2. Pulsa «Tocar». Los acordes salen de los botones, de la canción o de un teclado MIDI.
 3. Si un fragmento no te convence, toca otro: el estilo cambia mientras suena. También eliges pistas, batería, fill, duración,
@@ -58,7 +60,7 @@ python3 m2s.py --help                # todas las opciones, en español
 - La tonalidad de la Intro 3 y del Ending 3 es una estimación: si suenan en otra, elige la correcta en los menús bajo el título.
 - Si el MIDI no lleva letra, la melodía se adivina: si la voz acaba en el estilo, dale a su pista el papel «melodía».
 - Los archivos MIDI con compases irregulares pueden salirse de la cuadrícula.
-- El tempo y el compás son los del principio de la canción.
+- Un estilo tiene un solo tempo: el que vale para la mayor parte de la canción. El compás es el del principio.
 
 ## Licencia
 

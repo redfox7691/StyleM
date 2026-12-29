@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Claudio Bizzarri
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { Suonatore, riconosci } from "./suonatore.js";
+import { conta } from "./conta.js";
 import { NOVITA } from "./novita.js";
 import { LINGUE, cambiaLingua, colonna, nomeAccordo, note, quale, scrivi, strumento, t as T, traduci } from "./testi.js";
 
@@ -408,19 +409,8 @@ function disegnaVersione() {
     el("dd", {}, ...cose.map((c) => el("p", {}, colonna(c)))),
   ]));
 }
-/**
- * Contatore delle visite, solo sulla pagina pubblica: chi usa web.py non contatta nessuno.
- * Percorso e titolo sono fissi: il titolo vero contiene il nome della canzone e non deve uscire dal computer.
- */
 const PUBBLICA = "https://redfox7691.github.io/StyleM/";
-let da = document.referrer.startsWith(location.origin) ? "" : document.referrer;
-try { da = decodeURIComponent(location.hash.match(/^#da=(https?%3A.*)/)?.[1] ?? "") || da; } catch { /* link rovinato: la provenienza non conta */ }
-if (location.hash.startsWith("#da=")) history.replaceState(null, "", location.pathname);
-if (location.hostname === "redfox7691.github.io") {
-  window.goatcounter = { path: "/StyleM/web/", title: "StyleM", referrer: da };
-  document.head.append(el("script", { src: "https://gc.zgo.at/count.v5.js", crossorigin: "anonymous", integrity: "sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ", "data-goatcounter": "https://redfox7691.goatcounter.com/count" }));
-  $("#visite").hidden = false;
-}
+conta("/StyleM/web/", "StyleM");
 /** Solo sul telefono (lo decide lo stile): condivide il link; dove non si puo' lo copia, e se neppure quello prepara una email. */
 $("#manda").onclick = async () => {
   try {
@@ -436,7 +426,7 @@ fetch(new URL("../testi.py", import.meta.url), { cache: "no-cache" }).then((r) =
 async function rinfresca() {
   if (!versione || versione === NOVITA[0][0] || canzone || sessionStorage.getItem("stylem-rinfresco") === versione) return;
   sessionStorage.setItem("stylem-rinfresco", versione);
-  await Promise.all(["./", "app.js", "testi.js", "novita.js", "suonatore.js", "motore.js", "ponte.py", "stile.css"].map((f) => fetch(new URL(f, import.meta.url), { cache: "reload" })));
+  await Promise.all(["./", "app.js", "testi.js", "novita.js", "suonatore.js", "motore.js", "ponte.py", "stile.css", "conta.js", "guida.html", "guida.js"].map((f) => fetch(new URL(f, import.meta.url), { cache: "reload" })));
   if (!canzone) location.reload();
 }
 /** Cambia lingua senza fermare la musica: il motore ridice gli stessi risultati nella lingua nuova. */

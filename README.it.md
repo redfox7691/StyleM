@@ -9,6 +9,7 @@
 **Non è una magia: scegli tu.** La conversione tutta automatica funziona bene solo con brani particolarmente semplici. Con tutti gli altri è
 una prima proposta: ascolta i pezzi della canzone e scegli a mano quelli per A, B, C e D. Bastano un paio di minuti, ed è da lì
 che nasce un buono stile.
+Prima di cominciare, due minuti di lettura: **[dieci consigli per un buono stile](https://redfox7691.github.io/StyleM/web/guida.html?lang=it)**.
 
 Dai una canzone, ricevi uno stile completo: Arranger A-D, Fill, Break, tre Intro e tre Ending. Poi lo aggiusti con pochi clic,
 ascoltando subito il risultato, e lo finisci sullo strumento con suoni, mix e Real Chord.
@@ -131,7 +132,7 @@ Ricavato da stili esistenti e dalla guida Ketron
 - La tonalità di Intro 3 ed Ending 3 è una stima: se suonano in un'altra tonalità, si sceglie quella giusta dai menu sotto il titolo.
 - Se il MIDI non ha il testo, la melodia si indovina: se il canto finisce nello stile, basta dare alla sua traccia il ruolo "melodia".
 - Le basi con battute irregolari possono andare fuori griglia.
-- Tempo e metro sono quelli iniziali della canzone.
+- Uno stile ha un tempo solo: quello che vale per la maggior parte della canzone. Il metro è quello iniziale.
 
 ## Licenza
 
