@@ -5,6 +5,14 @@ import { conta } from "./conta.js";
 import { LINGUE, cambiaLingua, colonna, quale, t, traduci } from "./testi.js";
 
 const TITOLO = ["Dieci consigli per un buono stile", "Ten tips for a good style", "Dix conseils pour un bon style", "Zehn Tipps für einen guten Style", "Diez consejos para un buen estilo"];
+const SCOPO = ["A che cosa serve StyleM?", "What is StyleM for?", "À quoi sert StyleM ?", "Wozu dient StyleM?", "¿Para qué sirve StyleM?"];
+const SPIEGA = [
+  "Trasforma una canzone in formato MIDI in uno stile per gli arranger Ketron della serie Event: Arranger A, B, C e D, Fill, Break, Intro ed Ending, tutto in un file KST. Così l'accompagnamento di una canzone che ti piace diventa tuo, e ci suoni quello che vuoi. È gratuito, funziona nel browser e i tuoi MIDI restano sul tuo computer.",
+  "It turns a song in MIDI format into a style for Ketron arrangers of the Event series: Arrangers A, B, C and D, Fills, Breaks, Intros and Endings, all in one KST file. The accompaniment of a song you like becomes yours, and you can play whatever you want over it. It is free, it runs in the browser and your MIDI files stay on your computer.",
+  "Il transforme un morceau au format MIDI en style pour les arrangeurs Ketron de la série Event : Arrangers A, B, C et D, Fills, Breaks, Intros et Endings, le tout dans un fichier KST. L'accompagnement d'un morceau que vous aimez devient le vôtre, et vous jouez dessus ce que vous voulez. C'est gratuit, cela fonctionne dans le navigateur et vos fichiers MIDI restent sur votre ordinateur.",
+  "Es macht aus einem Song im MIDI-Format einen Style für Ketron-Arranger der Event-Serie: Arranger A, B, C und D, Fills, Breaks, Intros und Endings, alles in einer KST-Datei. So wird die Begleitung eines Songs, der Ihnen gefällt, zu Ihrer eigenen, und Sie spielen dazu, was Sie wollen. Es ist kostenlos, läuft im Browser, und Ihre MIDI-Dateien bleiben auf Ihrem Computer.",
+  "Convierte una canción en formato MIDI en un estilo para los arrangers Ketron de la serie Event: Arrangers A, B, C y D, Fills, Breaks, Intros y Endings, todo en un archivo KST. Así el acompañamiento de una canción que te gusta pasa a ser tuyo, y tocas encima lo que quieras. Es gratis, funciona en el navegador y tus MIDI se quedan en tu ordenador.",
+];
 const PREMESSA = [
   "La prima proposta arriva in pochi secondi. Per farne uno stile da usare davvero bastano qualche minuto e dieci accorgimenti.",
   "The first proposal takes a few seconds. To turn it into a style you will really use, all it takes is a few minutes and ten tips.",
@@ -99,7 +107,7 @@ function figura() {
 function disegna() {
   traduci();
   document.title = `StyleM: ${colonna(TITOLO)}`;
-  $("h1").textContent = colonna(TITOLO); $("#premessa").textContent = colonna(PREMESSA); $("#apri").textContent = colonna(APRI);
+  $("h1").textContent = colonna(TITOLO); $("#scopo").textContent = colonna(SCOPO); $("#spiega").textContent = colonna(SPIEGA); $("#premessa").textContent = colonna(PREMESSA); $("#apri").textContent = colonna(APRI);
   const scritte = { ascolta: t("ascolta_canzone"), chi: t("chi_suona"), melodia: t("r_melodia"), riff: t("riff") };
   $("#guida ol").replaceChildren(...CONSIGLI.map(([titolo, testo], i) => {
     const li = el("li", "", el("h2", "", colonna(titolo)), el("p", "", colonna(testo).replace(/\{(\w+)\}/g, (_, k) => scritte[k])));

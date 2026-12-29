@@ -3,6 +3,9 @@
 // Storia delle versioni, dalla piu' recente: [versione, giorno, cambiamenti], ogni cambiamento in [italiano, inglese, francese, tedesco, spagnolo].
 // Solo cio' che nota chi usa la pagina. La prima riga deve avere lo stesso numero di VERSIONE in ../testi.py.
 export const NOVITA = [
+  ["0.9.15", "2026-12-29", [
+    ["La pagina e la guida dicono subito a che cosa serve StyleM.", "The page and the guide say straight away what StyleM is for.", "La page et le guide disent tout de suite à quoi sert StyleM.", "Die Seite und die Anleitung sagen gleich, wozu StyleM dient.", "La página y la guía dicen enseguida para qué sirve StyleM."],
+  ]],
   ["0.9.14", "2026-12-29", [
     ["Una guida in dieci consigli, per ricavare da una canzone uno stile da usare davvero.", "A guide in ten tips, to get from a song a style you will really use.", "Un guide en dix conseils, pour tirer d'un morceau un style que vous utiliserez vraiment.", "Eine Anleitung mit zehn Tipps, um aus einem Song einen Style zu machen, den Sie wirklich benutzen.", "Una guía con diez consejos, para sacar de una canción un estilo que uses de verdad."],
   ]],
